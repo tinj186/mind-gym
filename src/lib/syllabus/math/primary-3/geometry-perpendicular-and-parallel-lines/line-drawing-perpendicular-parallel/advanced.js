@@ -397,8 +397,8 @@ export const generateAdvanced = (variant, type, getFormatInstructions) => {
     if (isStructure) {
       askText = `CRITICAL INSTRUCTION: Your "questionText" MUST BE EXACTLY the following string. DO NOT ADD OR CHANGE A SINGLE WORD:\n"${studentName} is drawing an engineering blueprint on a grid. ${refDesc}\nFirst, draw Line AB perpendicular to the reference line, going ${dirAB} for exactly ${L1} grid units.\nNext, draw Line BC parallel to the reference line, going ${dirBC} for exactly ${L2} grid units.\nNext, draw Line CD parallel to Line AB, going ${dirCD} for exactly ${L3} grid units.\nFinally, draw Line DE (going ${dirDE}) and Line EA (going ${dirEA}) to close the shape perfectly back to Point A. Use the drawing tool to trace the path and draw all lines closing the shape back to Point A. By tracing his drawing steps, deduce the exact lengths of Line DE and Line EA, then calculate their total length."`;
       const stepsArr = [
-        { label: `Line DE goes perfectly ${dirDE} to align with Point A. Because it must match the ${dimDE}, what is the length of Line DE?`, expectedAnswer: String(L2), acceptedAnswers: [] },
-        { label: `Line AB went ${dirAB} for ${L1} units, and Line CD already went ${dirCD} for ${L3} units. Write the working equation to find the remaining ${dimEA} for Line EA (${L1} - ${L3}):`, expectedAnswer: `${L1} - ${L3} = ${remainingL}`, acceptedAnswers: [`${L1}-${L3}=${remainingL}`] },
+        { label: "What is the length of Line DE?", expectedAnswer: String(L2), acceptedAnswers: [] },
+        { label: "Write the working equation to find the remaining length for Line EA:", expectedAnswer: `${L1} - ${L3} = ${remainingL}`, acceptedAnswers: [`${L1}-${L3}=${remainingL}`] },
         { label: `Write the working equation to find the total length of the two closing lines (Line DE + Line EA):`, expectedAnswer: `${L2} + ${remainingL} = ${totalClosing}`, acceptedAnswers: [`${remainingL} + ${L2} = ${totalClosing}`, `${L2}+${remainingL}=${totalClosing}`, `${remainingL}+${L2}=${totalClosing}`] },
         { label: "Total length of the closing lines:", expectedAnswer: String(totalClosing), acceptedAnswers: [] }
       ];
@@ -553,9 +553,9 @@ export const generateAdvanced = (variant, type, getFormatInstructions) => {
     if (isStructure) {
       askText = `CRITICAL INSTRUCTION: Your "questionText" MUST BE EXACTLY the following string. DO NOT ADD OR CHANGE A SINGLE WORD:\n"A game map is plotted on a square grid. Line M is a solid ${lineMOri} wall. You are standing at Point P, and your teammate is at Point Q. To unlock the hidden door at Point R, you must draw a laser beam from Point P that is perfectly parallel to Line M. Your teammate must draw a laser beam from Point Q that is perfectly perpendicular to Line M. The hidden door is exactly where your two laser beams cross. Visually trace these beams on the grid to find the intersection point Point R. Use the drawing tool to draw the two beams connecting Point P to Point R and Point Q to Point R. Then, count the grid units to find the length of your beam, your teammate's beam, and calculate their total combined length."`;
       const stepsArr = [
-        { label: "Visually trace a line from Point P that is parallel to Line M, and a line from Point Q that is perpendicular to Line M. Find where they cross. How many grid units long is the beam drawn from Point P to the crossing point?", expectedAnswer: String(LP), acceptedAnswers: [] },
-        { label: "How many grid units long is the beam drawn from Point Q to the crossing point?", expectedAnswer: String(LQ), acceptedAnswers: [] },
-        { label: `Write the working equation to find the total length of both drawn beams combined (${LP} + ${LQ}):`, expectedAnswer: `${LP} + ${LQ} = ${totalLen}`, acceptedAnswers: [`${LQ} + ${LP} = ${totalLen}`, `${LP}+${LQ}=${totalLen}`, `${LQ}+${LP}=${totalLen}`] },
+        { label: "How many grid units long is the beam drawn from Point P to the crossing point R?", expectedAnswer: String(LP), acceptedAnswers: [] },
+        { label: "How many grid units long is the beam drawn from Point Q to the crossing point R?", expectedAnswer: String(LQ), acceptedAnswers: [] },
+        { label: "Write the working equation to find the total length of both drawn beams combined:", expectedAnswer: `${LP} + ${LQ} = ${totalLen}`, acceptedAnswers: [`${LQ} + ${LP} = ${totalLen}`, `${LP}+${LQ}=${totalLen}`, `${LQ}+${LP}=${totalLen}`] },
         { label: "Total length of the beams:", expectedAnswer: String(totalLen), acceptedAnswers: [] }
       ];
       inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });

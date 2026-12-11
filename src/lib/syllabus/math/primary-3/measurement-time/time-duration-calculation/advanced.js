@@ -50,7 +50,8 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
       let durH = Math.floor(totalMinsDuration / 60);
       let durM = totalMinsDuration % 60;
       
-      let minsTo12 = 60 - startM;
+      let midH = isAmToPm ? 12 : 24;
+      let minsTo12 = (midH * 60) - (startH * 60 + startM);
       let hoursAfter12 = (endH % 12) === 0 ? 0 : (endH % 12);
       
       let startTime = format12h(startH % 24, startM);
@@ -69,7 +70,10 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
           format12h((endH + 12) % 24, endM)
         ];
         
-        let remMinsStr = hoursAfter12 > 0 ? `${hoursAfter12} h ${endM} min` : `${endM} min`;
+        let remMinsAfter12 = totalMinsDuration - minsTo12;
+        let remH = Math.floor(remMinsAfter12 / 60);
+        let remM = remMinsAfter12 % 60;
+        let remMinsStr = remH > 0 ? `${remH} h ${remM} min` : `${remM} min`;
         
         if (isStructure) {
           askText = `STORY: ${names[0]} started ${activities[0].text} at ${startTime}. It lasted for ${durH} hour(s) and ${durM} minutes.\n\nCRITICAL INSTRUCTION: Write a creative math story about this. Ask what time ${names[0]} finished.`;
@@ -77,16 +81,33 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
           inputRequirementStr = JSON.stringify({
             inputType: "MULTI_STEP_INPUT",
             steps: [
-              { label: `Write the working equation to find minutes from ${startTime} to ${midTime}:`, expectedAnswer: `60 - ${startM} = ${minsTo12}`, acceptedAnswers: makeEq(60, '-', startM, minsTo12) },
-              { label: `Write the working equation to subtract ${minsTo12} mins from the total ${totalMinsDuration} mins:`, expectedAnswer: `${totalMinsDuration} - ${minsTo12} = ${totalMinsDuration - minsTo12}`, acceptedAnswers: makeEq(totalMinsDuration, '-', minsTo12, totalMinsDuration - minsTo12) },
-              { label: `Convert remaining ${totalMinsDuration - minsTo12} mins to hours and mins:`, expectedAnswer: remMinsStr, acceptedAnswers: [remMinsStr, remMinsStr.replace('h', 'hour').replace('min', 'minutes')] },
-              { label: `Finishing time (e.g., ${endTime}):`, expectedAnswer: endTime, acceptedAnswers: makeTimeAns(endTime) }
+              {
+                label: `How many minutes is it from the starting time to ${midTime}?`,
+                expectedAnswer: String(minsTo12),
+                acceptedAnswers: [
+                  String(minsTo12),
+                  `${minsTo12} min`,
+                  `${minsTo12} minutes`,
+                  ...(minsTo12 < 60 ? makeEq(60, '-', startM, minsTo12) : [])
+                ]
+              },
+              {
+                label: `Write the working equation to find the remaining minutes after ${midTime}:`,
+                expectedAnswer: `${totalMinsDuration} - ${minsTo12} = ${remMinsAfter12}`,
+                acceptedAnswers: makeEq(totalMinsDuration, '-', minsTo12, remMinsAfter12)
+              },
+              {
+                label: `Convert the remaining minutes after ${midTime} into hours and minutes (or minutes):`,
+                expectedAnswer: remMinsStr,
+                acceptedAnswers: [remMinsStr, remMinsStr.replace('h', 'hour').replace('min', 'minutes')]
+              },
+              { label: "Finishing time:", expectedAnswer: endTime, acceptedAnswers: makeTimeAns(endTime) }
             ]
           });
         } else {
           askText = `${names[0]} started at ${startTime}. The duration is ${durH} hour(s) ${durM} minutes. What is the end time?`;
         }
-        solutionSteps = `1. Minutes to ${midTime}: 60 - ${startM} = ${minsTo12} min.\n2. Remaining time: ${totalMinsDuration} - ${minsTo12} = ${totalMinsDuration - minsTo12} min.\n3. ${totalMinsDuration - minsTo12} min is ${remMinsStr}.\n4. Adding that to ${midTime} gives ${endTime}.`;
+        solutionSteps = `1. Minutes from ${startTime} to ${midTime}: ${minsTo12} min.\n2. Remaining time: ${totalMinsDuration} - ${minsTo12} = ${remMinsAfter12} min.\n3. ${remMinsAfter12} min is ${remMinsStr}.\n4. Adding that to ${midTime} gives ${endTime}.`;
         hint = `First figure out how many minutes it takes to reach ${midTime}, then add the rest of the duration.`;
       } 
       else if (qType === 1) {
@@ -111,10 +132,10 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
           inputRequirementStr = JSON.stringify({
             inputType: "MULTI_STEP_INPUT",
             steps: [
-              { label: `Time from ${midTime} to ${endTime} in minutes:`, expectedAnswer: `${minsAfter12}`, acceptedAnswers: [`${minsAfter12}`, `${minsAfter12} min`, `${minsAfter12} minutes`] },
-              { label: `Write the working equation to subtract ${minsAfter12} from the total ${totalMinsDuration} mins:`, expectedAnswer: `${totalMinsDuration} - ${minsAfter12} = ${remainingToSub}`, acceptedAnswers: makeEq(totalMinsDuration, '-', minsAfter12, remainingToSub) },
-              { label: `Convert remaining ${remainingToSub} mins to hours and mins:`, expectedAnswer: subStr, acceptedAnswers: [subStr, subStr.replace('h', 'hour').replace('min', 'minutes')] },
-              { label: `Starting time (e.g., ${startTime}):`, expectedAnswer: startTime, acceptedAnswers: makeTimeAns(startTime) }
+              { label: `How many minutes is it from ${midTime} to the finishing time?`, expectedAnswer: `${minsAfter12}`, acceptedAnswers: [`${minsAfter12}`, `${minsAfter12} min`, `${minsAfter12} minutes`] },
+              { label: `Write the working equation to find the remaining minutes before ${midTime}:`, expectedAnswer: `${totalMinsDuration} - ${minsAfter12} = ${remainingToSub}`, acceptedAnswers: makeEq(totalMinsDuration, '-', minsAfter12, remainingToSub) },
+              { label: `Convert the remaining minutes into hours and minutes (or minutes):`, expectedAnswer: subStr, acceptedAnswers: [subStr, subStr.replace('h', 'hour').replace('min', 'minutes')] },
+              { label: "Starting time:", expectedAnswer: startTime, acceptedAnswers: makeTimeAns(startTime) }
             ]
           });
         } else {
@@ -140,10 +161,19 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
           inputRequirementStr = JSON.stringify({
             inputType: "MULTI_STEP_INPUT",
             steps: [
-              { label: `Write the working equation to find the minutes from ${startTime} to ${midTime}:`, expectedAnswer: `60 - ${startM} = ${minsTo12}`, acceptedAnswers: makeEq(60, '-', startM, minsTo12) },
-              { label: `Time from ${midTime} to ${endTime} in minutes:`, expectedAnswer: `${minsAfter12}`, acceptedAnswers: [`${minsAfter12}`, `${minsAfter12} min`, `${minsAfter12} minutes`] },
-              { label: `Write the working equation to find total minutes:`, expectedAnswer: `${minsTo12} + ${minsAfter12} = ${totalMinsDuration}`, acceptedAnswers: makeEq(minsTo12, '+', minsAfter12, totalMinsDuration) },
-              { label: `Total duration is ${durH} hour(s) and how many minutes?`, expectedAnswer: `${durM}`, acceptedAnswers: [`${durM}`, `${durM} min`, `${durM} minutes`] }
+              {
+                label: `How many minutes is it from the starting time to ${midTime}?`,
+                expectedAnswer: String(minsTo12),
+                acceptedAnswers: [
+                  String(minsTo12),
+                  `${minsTo12} min`,
+                  `${minsTo12} minutes`,
+                  ...(minsTo12 < 60 ? makeEq(60, '-', startM, minsTo12) : [])
+                ]
+              },
+              { label: `How many minutes is it from ${midTime} to the finishing time?`, expectedAnswer: `${minsAfter12}`, acceptedAnswers: [`${minsAfter12}`, `${minsAfter12} min`, `${minsAfter12} minutes`] },
+              { label: "Write the working equation to find the total duration in minutes:", expectedAnswer: `${minsTo12} + ${minsAfter12} = ${totalMinsDuration}`, acceptedAnswers: makeEq(minsTo12, '+', minsAfter12, totalMinsDuration) },
+              { label: "Total duration in hours and minutes:", expectedAnswer: answer, acceptedAnswers: [answer, answer.replace('h', 'hour').replace('min', 'minutes'), `${durM}`, `${durM} min`] }
             ]
           });
         } else {
@@ -208,7 +238,7 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
             { label: `Write the working equation to find ${names[1]}'s total duration in minutes:`, expectedAnswer: `${personA} + ${diff} = ${personB}`, acceptedAnswers: makeEq(personA, '+', diff, personB) },
             { label: `Write the working equation to find the minutes to reach ${format12h(startH + 1, 0)} from ${startTime}:`, expectedAnswer: `60 - ${startM} = ${minsToHour}`, acceptedAnswers: makeEq(60, '-', startM, minsToHour) },
             { label: `Write the working equation to find the remaining minutes to add after ${format12h(startH + 1, 0)}:`, expectedAnswer: `${personB} - ${minsToHour} = ${remainingToTarget}`, acceptedAnswers: makeEq(personB, '-', minsToHour, remainingToTarget) },
-            { label: `${names[1]}'s finishing time (e.g., ${endTime}):`, expectedAnswer: endTime, acceptedAnswers: makeTimeAns(endTime) }
+            { label: `${names[1]}'s finishing time:`, expectedAnswer: endTime, acceptedAnswers: makeTimeAns(endTime) }
           ]
         });
       } else {
@@ -426,7 +456,7 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
           steps: [
             { label: `Write the working equation to find total time spent:`, expectedAnswer: `${dur1} + ${gap} + ${dur2} = ${totalMins}`, acceptedAnswers: [`${dur1} + ${gap} + ${dur2} = ${totalMins}`, `${dur1}+${gap}+${dur2}=${totalMins}`] },
             { label: `Convert total time to hours and minutes:`, expectedAnswer: `${totalH} h ${remM} min`, acceptedAnswers: [`${totalH} h ${remM} min`, `${totalH} hour ${remM} minutes`] },
-            { label: `Finishing time (e.g., ${endTime}):`, expectedAnswer: endTime, acceptedAnswers: makeTimeAns(endTime) }
+            { label: "Finishing time:", expectedAnswer: endTime, acceptedAnswers: makeTimeAns(endTime) }
           ]
         });
       } else {

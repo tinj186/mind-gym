@@ -448,11 +448,13 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
       // Resilient unit matching: If student entered only the number (e.g. 34 instead of 34cm²), or vice versa
       if (!isCorrect) {
         const unitRegex = /(?:cm²|m²|km²|mm²|cm³|m³|cm|m|km|g|kg|ml|l|°|\$|¢|c)$/;
-        const studentBare = studentAns.replace(unitRegex, '');
-        const realBare = realAns.replace(unitRegex, '');
+        const stripUnits = (val) => val.replace(/^\$/, '').replace(unitRegex, '');
+        const getUnit = (full, bare) => full.startsWith('$') ? '$' : full.slice(bare.length);
+        const studentBare = stripUnits(studentAns);
+        const realBare = stripUnits(realAns);
         if (studentBare === realBare && studentBare !== '' && /^\d+(?:\.\d+)?$/.test(studentBare)) {
-          const studentUnit = studentAns.slice(studentBare.length);
-          const realUnit = realAns.slice(realBare.length);
+          const studentUnit = getUnit(studentAns, studentBare);
+          const realUnit = getUnit(realAns, realBare);
           if (!studentUnit || !realUnit || studentUnit === realUnit) {
             isCorrect = true;
           }

@@ -295,7 +295,8 @@ export const primary4Syllabus = [
         "name": "Fraction Addition/Subtraction (Different Denominators)",
         "allowedTypes": [
           QUESTION_TYPES.SHORT_QUESTION.label,
-          QUESTION_TYPES.MCQ.label
+          QUESTION_TYPES.MCQ.label,
+          QUESTION_TYPES.STRUCTURED.label
         ],
         "blueprint": "Focus on fraction addition/subtraction (different denominators) in accordance with Singapore MOE syllabus learning outcomes.",
         "visualType": "FRACTION_MODEL",

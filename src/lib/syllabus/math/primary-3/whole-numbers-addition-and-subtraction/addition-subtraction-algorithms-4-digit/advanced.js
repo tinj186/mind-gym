@@ -313,41 +313,53 @@ export function advancedLogic(activeVariant, difficulty, type, isMCQ, isShort, i
       const targetValue = baseValue + difference;
       
       let questionConstraint = "";
+      let givenFacts = "";
       let steps = [];
+      let bar1Obj = {};
+      let bar2Obj = {};
+
       if (scenario === 0) {
         answer = String(targetValue);
-        questionConstraint = `- The question must ask for the amount ${secondName} has.`;
+        givenFacts = `- ${firstName} has exactly ${baseValue} ${selectedContextItem}.\n- ${secondName} has exactly ${difference} MORE ${selectedContextItem} than ${firstName}.`;
+        questionConstraint = `- The question must ask how many ${selectedContextItem} ${secondName} has.`;
         steps = [
           { label: "Step 1 (Equation)", expectedAnswer: `${baseValue} + ${difference} = ${targetValue}` },
           { label: "Step 2 (Final Answer)", expectedAnswer: String(targetValue) }
         ];
+        bar1Obj = { name: firstName, value: String(baseValue), layoutSize: baseValue, difference: String(difference) };
+        bar2Obj = { name: secondName, value: "?", layoutSize: targetValue };
       } else if (scenario === 1) {
         answer = String(baseValue);
-        questionConstraint = `- The question must ask for the amount ${firstName} has.`;
+        givenFacts = `- ${secondName} has exactly ${targetValue} ${selectedContextItem}.\n- ${secondName} has exactly ${difference} MORE ${selectedContextItem} than ${firstName}.`;
+        questionConstraint = `- The question must ask how many ${selectedContextItem} ${firstName} has.`;
         steps = [
           { label: "Step 1 (Equation)", expectedAnswer: `${targetValue} - ${difference} = ${baseValue}` },
           { label: "Step 2 (Final Answer)", expectedAnswer: String(baseValue) }
         ];
+        bar1Obj = { name: firstName, value: "?", layoutSize: baseValue, difference: String(difference) };
+        bar2Obj = { name: secondName, value: String(targetValue), layoutSize: targetValue };
       } else {
         answer = String(difference);
-        questionConstraint = `- The question must ask for how many more ${selectedContextItem} ${secondName} has than ${firstName}.`;
+        givenFacts = `- ${firstName} has exactly ${baseValue} ${selectedContextItem}.\n- ${secondName} has exactly ${targetValue} ${selectedContextItem}.`;
+        questionConstraint = `- The question must ask how many more ${selectedContextItem} ${secondName} has than ${firstName}.`;
         steps = [
           { label: "Step 1 (Equation)", expectedAnswer: `${targetValue} - ${baseValue} = ${difference}` },
           { label: "Step 2 (Final Answer)", expectedAnswer: String(difference) }
         ];
+        bar1Obj = { name: firstName, value: String(baseValue), layoutSize: baseValue, difference: "?" };
+        bar2Obj = { name: secondName, value: String(targetValue), layoutSize: targetValue };
       }
       
       customConstraints = `- Write a creative word problem about comparing two quantities of ${selectedContextItem}.
-- ${firstName} has exactly ${baseValue} ${selectedContextItem}.
-- ${secondName} has exactly ${difference} MORE ${selectedContextItem} than ${firstName}.
+${givenFacts}
 ${questionConstraint}`;
       
       visualEngineStr = JSON.stringify({
         componentToRender: "BAR_MODEL",
         componentData: {
           modelType: "COMPARISON",
-          bar1: { name: firstName, value: String(baseValue) },
-          bar2: { name: secondName, value: String(targetValue) }
+          bar1: bar1Obj,
+          bar2: bar2Obj
         }
       });
       if (isStructure) {
@@ -360,41 +372,53 @@ ${questionConstraint}`;
       const targetValue = baseValue - difference;
       
       let questionConstraint = "";
+      let givenFacts = "";
       let steps = [];
+      let bar1Obj = {};
+      let bar2Obj = {};
+
       if (scenario === 0) {
         answer = String(targetValue);
-        questionConstraint = `- The question must ask for the amount ${secondName} has.`;
+        givenFacts = `- ${firstName} has exactly ${baseValue} ${selectedContextItem}.\n- ${secondName} has exactly ${difference} FEWER ${selectedContextItem} than ${firstName}.`;
+        questionConstraint = `- The question must ask how many ${selectedContextItem} ${secondName} has.`;
         steps = [
           { label: "Step 1 (Equation)", expectedAnswer: `${baseValue} - ${difference} = ${targetValue}` },
           { label: "Step 2 (Final Answer)", expectedAnswer: String(targetValue) }
         ];
+        bar1Obj = { name: firstName, value: String(baseValue), layoutSize: baseValue };
+        bar2Obj = { name: secondName, value: "?", layoutSize: targetValue, difference: String(difference) };
       } else if (scenario === 1) {
         answer = String(baseValue);
-        questionConstraint = `- The question must ask for the amount ${firstName} has.`;
+        givenFacts = `- ${secondName} has exactly ${targetValue} ${selectedContextItem}.\n- ${secondName} has exactly ${difference} FEWER ${selectedContextItem} than ${firstName}.`;
+        questionConstraint = `- The question must ask how many ${selectedContextItem} ${firstName} has.`;
         steps = [
           { label: "Step 1 (Equation)", expectedAnswer: `${targetValue} + ${difference} = ${baseValue}` },
           { label: "Step 2 (Final Answer)", expectedAnswer: String(baseValue) }
         ];
+        bar1Obj = { name: firstName, value: "?", layoutSize: baseValue };
+        bar2Obj = { name: secondName, value: String(targetValue), layoutSize: targetValue, difference: String(difference) };
       } else {
         answer = String(difference);
-        questionConstraint = `- The question must ask for how many fewer ${selectedContextItem} ${secondName} has than ${firstName}.`;
+        givenFacts = `- ${firstName} has exactly ${baseValue} ${selectedContextItem}.\n- ${secondName} has exactly ${targetValue} ${selectedContextItem}.`;
+        questionConstraint = `- The question must ask how many fewer ${selectedContextItem} ${secondName} has than ${firstName}.`;
         steps = [
           { label: "Step 1 (Equation)", expectedAnswer: `${baseValue} - ${targetValue} = ${difference}` },
           { label: "Step 2 (Final Answer)", expectedAnswer: String(difference) }
         ];
+        bar1Obj = { name: firstName, value: String(baseValue), layoutSize: baseValue };
+        bar2Obj = { name: secondName, value: String(targetValue), layoutSize: targetValue, difference: "?" };
       }
 
       customConstraints = `- Write a creative word problem about comparing two quantities of ${selectedContextItem}.
-- ${firstName} has exactly ${baseValue} ${selectedContextItem}.
-- ${secondName} has exactly ${difference} FEWER ${selectedContextItem} than ${firstName}.
+${givenFacts}
 ${questionConstraint}`;
       
       visualEngineStr = JSON.stringify({
         componentToRender: "BAR_MODEL",
         componentData: {
           modelType: "COMPARISON",
-          bar1: { name: firstName, value: String(baseValue) },
-          bar2: { name: secondName, value: String(targetValue) }
+          bar1: bar1Obj,
+          bar2: bar2Obj
         }
       });
       if (isStructure) {

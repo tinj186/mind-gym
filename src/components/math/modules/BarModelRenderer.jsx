@@ -211,7 +211,7 @@ export default function BarModelRenderer({ data, toolState = {} }) {
           return {
             ...b,
             displayValue: isHidden ? '?' : (b.displayValue !== undefined ? b.displayValue : b.value),
-            layoutSize: b.layoutSize || (typeof b.value === 'number' ? b.value : parseFloat(b.value)) || 1
+            layoutSize: b.layoutSize || (hasSegments ? (parseFloat(b.segments) || 1) : ((typeof b.value === 'number' ? b.value : parseFloat(b.value)) || 1))
           };
         });
         const maxVal = Math.max(...barsToRender.map(getLayoutValue), 1);
@@ -236,7 +236,7 @@ export default function BarModelRenderer({ data, toolState = {} }) {
             <div key={idx} className="flex flex-col">
               <div className="flex items-center gap-4">
                 <span className="w-36 sm:w-44 flex-shrink-0 text-xs font-black text-slate-400 uppercase truncate text-right" title={typeof bar.name === 'string' ? bar.name : ''}>
-                  {typeof bar.name === 'object' && bar.name !== null ? (bar.name.item || bar.name.text || bar.name.label || JSON.stringify(bar.name)) : bar.name}
+                  {Array.isArray(bar.name) ? bar.name[0] : (typeof bar.name === 'object' && bar.name !== null ? (bar.name.item || bar.name.text || bar.name.label || JSON.stringify(bar.name)) : bar.name)}
                 </span>
                 <div className="flex-1 h-10 rounded-lg flex relative z-10">
                   {bar.parts && Array.isArray(bar.parts) ? (
@@ -276,10 +276,16 @@ export default function BarModelRenderer({ data, toolState = {} }) {
                         bar.bgClass || (idx === 0 ? 'bg-blue-500' : (idx === 1 ? 'bg-amber-500' : (idx === 2 ? 'bg-emerald-500' : 'bg-purple-500')))
                       }`}
                     >
-                      <UnitSegments value={bar.segments || bar.value} />
-                      {(!bar.segments || parseInt(bar.segments) <= 1) && (
-                        userVal ? <span className="text-yellow-200 px-2 drop-shadow-md text-lg z-10">{userVal}</span> : (bar.value === "?" ? "?" : <span className="text-white drop-shadow-sm z-10">{cleanDisplayValue(bar.displayValue !== undefined ? bar.displayValue : bar.value)}</span>)
-                      )}
+                      <UnitSegments value={typeof bar.segments === 'string' && bar.segments.startsWith('?:') ? bar.segments : bar.value} segments={bar.segments} />
+                      <span className="relative z-30">
+                        {userVal ? (
+                          <span className="text-yellow-200 px-2 drop-shadow-md text-lg">{userVal}</span>
+                        ) : (
+                          <span className={bar.segments && parseInt(bar.segments) > 1 ? 'bg-slate-900/45 text-white px-2 py-0.5 rounded-md backdrop-blur-[1px] drop-shadow-sm' : 'text-white drop-shadow-sm'}>
+                            {bar.value === "?" ? "?" : cleanDisplayValue(bar.displayValue !== undefined ? bar.displayValue : bar.value)}
+                          </span>
+                        )}
+                      </span>
                     </div>
                   )}
                   
@@ -321,19 +327,6 @@ export default function BarModelRenderer({ data, toolState = {} }) {
                   )}
                 </div>
               </div>
-              
-              {/* Bracket Below */}
-              {bar.segments && parseInt(bar.segments) > 1 && (
-                <div className="flex items-center gap-4 mt-1 mb-6 relative z-0">
-                  <span className="w-16"></span>
-                  <div className="flex-1 flex">
-                    <div style={{ width: `${(getLayoutValue(bar) / maxVal) * 100}%` }} className="flex flex-col items-center">
-                      <div className="w-[calc(100%-8px)] h-4 border-x-2 border-b-2 border-slate-400 opacity-60 rounded-b-md"></div>
-                      <span className="text-sm font-black text-slate-600 bg-slate-50 px-2 -mt-3 z-10">{userVal || cleanDisplayValue(bar.displayValue !== undefined ? bar.displayValue : bar.value)}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           );
             })}
@@ -341,12 +334,12 @@ export default function BarModelRenderer({ data, toolState = {} }) {
           
           {/* Total Bracket for Comparison */}
           {m.whole !== undefined && (
-            <div className="w-[180px] flex-shrink-0 flex items-center ml-4 self-stretch my-1">
-              <div className="w-10 h-full py-1 pointer-events-none">
+            <div className="w-auto flex-shrink-0 flex items-center ml-3 sm:ml-4 self-stretch my-1">
+              <div className="w-8 sm:w-10 h-full py-1 pointer-events-none">
                 <CurlyBracket />
               </div>
               <div className="ml-1 flex flex-col items-start pointer-events-auto">
-                <span className="text-sm font-black text-slate-500 uppercase mt-2 tracking-widest bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                <span className="text-sm font-black text-slate-500 uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm whitespace-nowrap">
                   Total: {toolState['whole'] ? <span className="text-indigo-600">{toolState['whole']}</span> : (m.whole === "?" ? "?" : <span className="text-indigo-600">{cleanDisplayValue(m.whole)}</span>)}
                 </span>
               </div>

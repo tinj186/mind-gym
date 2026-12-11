@@ -356,6 +356,11 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
     }
   }
 
+  const bareAns = String(answer).replace(/^\$/, '');
+  const dollarAns = `$${bareAns}`;
+  answer = dollarAns;
+  const acceptedAnswers = [dollarAns, bareAns];
+
   const mcqOptionsStr = mcqOptions ? JSON.stringify(mcqOptions) : "[]";
   const solutionStepsStr = solutionSteps ? JSON.stringify(solutionSteps) : "[]";
 
@@ -384,6 +389,7 @@ export const advancedLogic = (activeVariant, difficulty, type, isMCQ, isShort, i
     ${getFormatInstructions(visualEngineStr, inputRequirementStr)}`,
     visualEngine: JSON.parse(visualEngineStr),
     inputRequirement: inputRequirementStr ? JSON.parse(inputRequirementStr) : undefined,
+    acceptedAnswers,
     metadata: { difficulty: "Advanced", steps: isStructure ? 3 : 1 }
   };
 };

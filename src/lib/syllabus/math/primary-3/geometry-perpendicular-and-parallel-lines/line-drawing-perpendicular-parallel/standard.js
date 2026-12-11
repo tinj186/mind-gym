@@ -646,8 +646,8 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
       if (isStructure) {
         askText = `CRITICAL INSTRUCTION: Your "questionText" MUST BE EXACTLY the following string. DO NOT ADD OR CHANGE A SINGLE WORD:\n"A designer is dividing a slanted parallelogram banner ABCD into ${sections} equal slanted strips. Top horizontal edge AB is ${totalW} grid units long. She needs to draw ${numCuts} internal slanted dividing lines, each perfectly parallel to slanted side edge AD. Use the drawing tool to draw all ${numCuts} internal slanted parallel dividing lines. Calculate the width of one strip, and find the distance along the top edge from Point A to the second drawn cut-line."`;
         const stepsArr = [
-          { label: `Write the working equation to find the width of one equal strip (${totalW} ÷ ${sections}):`, expectedAnswer: `${totalW} / ${sections} = ${stepW}`, acceptedAnswers: [`${totalW} \\div ${sections} = ${stepW}`] },
-          { label: `Write the working equation to find the distance along the top edge from Point A to the SECOND drawn cut-line (${stepW} x 2):`, expectedAnswer: `${stepW} x 2 = ${secondCutDist}`, acceptedAnswers: [`2 x ${stepW} = ${secondCutDist}`, `2x${stepW}=${secondCutDist}`, `${stepW}*2=${secondCutDist}`] },
+          { label: "Write the working equation to find the width of one equal strip:", expectedAnswer: `${totalW} / ${sections} = ${stepW}`, acceptedAnswers: [`${totalW} \\div ${sections} = ${stepW}`] },
+          { label: "Write the working equation to find the distance along the top edge from Point A to the SECOND drawn cut-line:", expectedAnswer: `${stepW} x 2 = ${secondCutDist}`, acceptedAnswers: [`2 x ${stepW} = ${secondCutDist}`, `2x${stepW}=${secondCutDist}`, `${stepW}*2=${secondCutDist}`] },
           { label: "Distance from Point A to the second cut-line:", expectedAnswer: String(secondCutDist), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -693,7 +693,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
           { label: "Visually count the height of vertical edge AB (in grid units):", expectedAnswer: String(h), acceptedAnswers: [] },
           { label: "Because cut-line DE is drawn parallel to edge AB, what is the length of cut-line DE?", expectedAnswer: String(h), acceptedAnswers: [] },
           { label: "Visually count the total length of bottom horizontal edge BC:", expectedAnswer: String(botW), acceptedAnswers: [] },
-          { label: `Top horizontal edge AD is ${topW} units. Write the equation to find the base width of the triangular portion (${botW} - ${topW}):`, expectedAnswer: `${botW} - ${topW} = ${triW}`, acceptedAnswers: [] },
+          { label: "Write the equation to find the base width of the triangular portion (EC):", expectedAnswer: `${botW} - ${topW} = ${triW}`, acceptedAnswers: [] },
           { label: "Base width of the triangular portion (EC):", expectedAnswer: String(triW), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -743,9 +743,9 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
       if (isStructure) {
         askText = `CRITICAL INSTRUCTION: Your "questionText" MUST BE EXACTLY the following string. DO NOT ADD OR CHANGE A SINGLE WORD:\n"A carpenter is building a tall vertical storage cabinet ABCD on his grid blueprint. The cabinet has height ${totalH} grid units and width ${w} grid units. He wants to draw ${numShelves} internal horizontal shelf lines, perfectly parallel to top edge AB. These shelves will divide the cabinet into ${sections} equal compartments. Use the drawing tool to draw all ${numShelves} internal horizontal parallel shelf lines. Calculate the height of one compartment and the total combined length of all drawn shelves."`;
         const stepsArr = [
-          { label: `Write the working equation to find the vertical height of one equal compartment (${totalH} ÷ ${sections}):`, expectedAnswer: `${totalH} / ${sections} = ${shelfH}`, acceptedAnswers: [`${totalH} \\div ${sections} = ${shelfH}`] },
+          { label: "Write the working equation to find the vertical height of one equal compartment:", expectedAnswer: `${totalH} / ${sections} = ${shelfH}`, acceptedAnswers: [`${totalH} \\div ${sections} = ${shelfH}`] },
           { label: "Visually count the width of one horizontal shelf (edge AB):", expectedAnswer: String(w), acceptedAnswers: [] },
-          { label: `Write the working equation to find the total combined length of all ${numShelves} internal shelves (${numShelves} x ${w}):`, expectedAnswer: `${numShelves} x ${w} = ${totalShelfLen}`, acceptedAnswers: [`${w} x ${numShelves} = ${totalShelfLen}`, `${numShelves}*${w}=${totalShelfLen}`, `${w}*${numShelves}=${totalShelfLen}`] },
+          { label: "Write the working equation to find the total combined length of all internal shelves:", expectedAnswer: `${numShelves} x ${w} = ${totalShelfLen}`, acceptedAnswers: [`${w} x ${numShelves} = ${totalShelfLen}`, `${numShelves}*${w}=${totalShelfLen}`, `${w}*${numShelves}=${totalShelfLen}`] },
           { label: "Total length of all internal shelves drawn:", expectedAnswer: String(totalShelfLen), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -796,7 +796,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
           { label: "Visually count the length of top horizontal edge AF:", expectedAnswer: String(w1), acceptedAnswers: [] },
           { label: "Because internal dividing line EG is parallel to edge AF, what is the length of line EG?", expectedAnswer: String(w1), acceptedAnswers: [] },
           { label: "Visually count the total height of vertical edge AB:", expectedAnswer: String(totalH), acceptedAnswers: [] },
-          { label: `Edge CD has height ${h1}. Write the equation to find the vertical height of bottom rectangle BCG (${totalH} - ${h2}):`, expectedAnswer: `${totalH} - ${h2} = ${h1}`, acceptedAnswers: [] },
+          { label: "Write the equation to find the vertical height of bottom rectangle BCG:", expectedAnswer: `${totalH} - ${h2} = ${h1}`, acceptedAnswers: [] },
           { label: "Length of the internal dividing line EG:", expectedAnswer: String(w1), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -889,7 +889,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
         const stepsArr = [
           { label: "Visually count the perpendicular grid distance from Point A to the vertical mirror line:", expectedAnswer: String(d1), acceptedAnswers: [] },
           { label: `Because the crest is symmetrical, how many grid units to the right of the mirror line is Point A'?`, expectedAnswer: String(d1), acceptedAnswers: [] },
-          { label: `Write the working equation to find the total length of the perpendicular line connecting Point A and Point A' (${d1} + ${d1}):`, expectedAnswer: `${d1} + ${d1} = ${totalDist}`, acceptedAnswers: [`${d1}+${d1}=${totalDist}`, `${d1}x2=${totalDist}`, `2x${d1}=${totalDist}`, `${d1}*2=${totalDist}`, `2*${d1}=${totalDist}`] },
+          { label: "Write the working equation to find the total length of the perpendicular line connecting Point A and Point A':", expectedAnswer: `${d1} + ${d1} = ${totalDist}`, acceptedAnswers: [`${d1}+${d1}=${totalDist}`, `${d1}x2=${totalDist}`, `2x${d1}=${totalDist}`, `${d1}*2=${totalDist}`, `2*${d1}=${totalDist}`] },
           { label: "Total length of the perpendicular line connecting Point A and Point A':", expectedAnswer: String(totalDist), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -947,7 +947,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
         const stepsArr = [
           { label: "Visually count the perpendicular grid distance from upper wingtip P down to the horizontal mirror line:", expectedAnswer: String(h), acceptedAnswers: [] },
           { label: `Because the glider is symmetrical, how many grid units below the mirror line is lower wingtip P'?`, expectedAnswer: String(h), acceptedAnswers: [] },
-          { label: `Write the working equation to find the total length of the vertical perpendicular crossbar connecting Point P and Point P' (${h} + ${h}):`, expectedAnswer: `${h} + ${h} = ${totalDist}`, acceptedAnswers: [`${h}+${h}=${totalDist}`, `${h}x2=${totalDist}`, `2x${h}=${totalDist}`, `${h}*2=${totalDist}`, `2*${h}=${totalDist}`] },
+          { label: "Write the working equation to find the total length of the vertical perpendicular crossbar connecting Point P and Point P':", expectedAnswer: `${h} + ${h} = ${totalDist}`, acceptedAnswers: [`${h}+${h}=${totalDist}`, `${h}x2=${totalDist}`, `2x${h}=${totalDist}`, `${h}*2=${totalDist}`, `2*${h}=${totalDist}`] },
           { label: "Total length of the perpendicular crossbar connecting Point P and Point P':", expectedAnswer: String(totalDist), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -1017,7 +1017,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
         const stepsArr = [
           { label: "Visually count the perpendicular grid distance from left upper wingtip A to the vertical mirror line:", expectedAnswer: String(w1), acceptedAnswers: [] },
           { label: `Because the butterfly is symmetrical, how many grid units to the right of the mirror line is right upper wingtip A'?`, expectedAnswer: String(w1), acceptedAnswers: [] },
-          { label: `Write the working equation to find the total length of the perpendicular line connecting Point A and Point A' (${w1} + ${w1}):`, expectedAnswer: `${w1} + ${w1} = ${totalDist}`, acceptedAnswers: [`${w1}+${w1}=${totalDist}`, `${w1}x2=${totalDist}`, `2x${w1}=${totalDist}`, `${w1}*2=${totalDist}`, `2*${w1}=${totalDist}`] },
+          { label: "Write the working equation to find the total length of the perpendicular line connecting Point A and Point A':", expectedAnswer: `${w1} + ${w1} = ${totalDist}`, acceptedAnswers: [`${w1}+${w1}=${totalDist}`, `${w1}x2=${totalDist}`, `2x${w1}=${totalDist}`, `${w1}*2=${totalDist}`, `2*${w1}=${totalDist}`] },
           { label: "Total length of the perpendicular line connecting wingtip A and wingtip A':", expectedAnswer: String(totalDist), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -1082,7 +1082,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
         const stepsArr = [
           { label: "Visually count the perpendicular grid distance from left fin tip F to the vertical mirror line:", expectedAnswer: String(d), acceptedAnswers: [] },
           { label: `Because the rocket is symmetrical, how many grid units to the right of the mirror line is right fin tip F'?`, expectedAnswer: String(d), acceptedAnswers: [] },
-          { label: `Write the working equation to find the total length of the perpendicular line connecting fin tip F and fin tip F' (${d} + ${d}):`, expectedAnswer: `${d} + ${d} = ${totalDist}`, acceptedAnswers: [`${d}+${d}=${totalDist}`, `${d}x2=${totalDist}`, `2x${d}=${totalDist}`, `${d}*2=${totalDist}`, `2*${d}=${totalDist}`] },
+          { label: "Write the working equation to find the total length of the perpendicular line connecting fin tip F and fin tip F':", expectedAnswer: `${d} + ${d} = ${totalDist}`, acceptedAnswers: [`${d}+${d}=${totalDist}`, `${d}x2=${totalDist}`, `2x${d}=${totalDist}`, `${d}*2=${totalDist}`, `2*${d}=${totalDist}`] },
           { label: "Total length of the perpendicular line connecting fin tip F and fin tip F':", expectedAnswer: String(totalDist), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });
@@ -1152,7 +1152,7 @@ export const generateStandard = (variant, type, getFormatInstructions) => {
         const stepsArr = [
           { label: "Visually count the perpendicular grid distance from left wingtip W to the vertical mirror line:", expectedAnswer: String(wTip), acceptedAnswers: [] },
           { label: `Because the badge is symmetrical, how many grid units to the right of the mirror line is right wingtip W'?`, expectedAnswer: String(wTip), acceptedAnswers: [] },
-          { label: `Write the working equation to find the total length of the perpendicular line connecting Point W and Point W' (${wTip} + ${wTip}):`, expectedAnswer: `${wTip} + ${wTip} = ${totalDist}`, acceptedAnswers: [`${wTip}+${wTip}=${totalDist}`, `${wTip}x2=${totalDist}`, `2x${wTip}=${totalDist}`, `${wTip}*2=${totalDist}`, `2*${wTip}=${totalDist}`] },
+          { label: "Write the working equation to find the total length of the perpendicular line connecting Point W and Point W':", expectedAnswer: `${wTip} + ${wTip} = ${totalDist}`, acceptedAnswers: [`${wTip}+${wTip}=${totalDist}`, `${wTip}x2=${totalDist}`, `2x${wTip}=${totalDist}`, `${wTip}*2=${totalDist}`, `2*${wTip}=${totalDist}`] },
           { label: "Total length of the perpendicular line connecting wingtip W and wingtip W':", expectedAnswer: String(totalDist), acceptedAnswers: [] }
         ];
         inputRequirementStr = JSON.stringify({ inputType: "MULTI_STEP_INPUT", steps: stepsArr });

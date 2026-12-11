@@ -13,6 +13,7 @@ export default function AdminSettingsPage() {
   // Data Fortress States
   const [backupStatus, setBackupStatus] = useState(null);
   const [backupLoading, setBackupLoading] = useState(false);
+  const [activeBackupLevel, setActiveBackupLevel] = useState(null);
 
   const checkDbStatus = async () => {
     try {
@@ -57,30 +58,47 @@ export default function AdminSettingsPage() {
     setBackupStatus(data);
   };
 
-  const handleDump = async () => {
+  const handleDump = async (targetLevel = null) => {
     setBackupLoading(true);
-    const result = await triggerJsonDumpAction();
-    if (result.success) {
-      await fetchBackupStatus();
-      alert(`Fortress Updated: ${result.count} questions secured.`);
+    setActiveBackupLevel(targetLevel || 'NEEDED');
+    try {
+      const result = await triggerJsonDumpAction(targetLevel);
+      if (result.success) {
+        await fetchBackupStatus();
+        if (result.levelsUpdated?.length === 0) {
+          alert(result.message || 'All primary years are already up to date.');
+        } else {
+          alert(`Fortress Updated (${result.levelsUpdated.join(', ')}): ${result.count} questions secured.`);
+        }
+      } else {
+        alert(`DUMP FAILED: ${result.error}`);
+      }
+    } finally {
+      setBackupLoading(false);
+      setActiveBackupLevel(null);
     }
-    setBackupLoading(false);
   };
 
-  const handleRestore = async () => {
-    const confirmed = confirm("⚠️ EMERGENCY RESTORE: This will inject all questions from your JSON backup into the database. Proceed?");
+  const handleRestore = async (targetLevel = null) => {
+    const scopeText = targetLevel ? targetLevel : 'ALL backed-up primary years';
+    const confirmed = confirm(`⚠️ EMERGENCY RESTORE: This will inject questions for ${scopeText} from your JSON backup into the database. Proceed?`);
     if (!confirmed) return;
 
     setBackupLoading(true);
-    const result = await restoreJsonBackupAction();
-    if (result.success) {
-      alert(`NEURAL RECOVERY COMPLETE: ${result.count} questions restored.`);
-      await fetchBackupStatus();
-      await checkDbStatus();
-    } else {
-      alert(`RESTORATION FAILED: ${result.error}`);
+    setActiveBackupLevel(targetLevel || 'ALL');
+    try {
+      const result = await restoreJsonBackupAction(targetLevel);
+      if (result.success) {
+        alert(`NEURAL RECOVERY COMPLETE: ${result.count} questions restored.`);
+        await fetchBackupStatus();
+        await checkDbStatus();
+      } else {
+        alert(`RESTORATION FAILED: ${result.error}`);
+      }
+    } finally {
+      setBackupLoading(false);
+      setActiveBackupLevel(null);
     }
-    setBackupLoading(false);
   };
 
   useEffect(() => {
@@ -128,24 +146,26 @@ export default function AdminSettingsPage() {
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-3xl font-black italic text-white">DATA_FORTRESS</h2>
-                <p className="text-slate-400 font-medium">Single-file JSON sync for Question Bank integrity.</p>
+                <p className="text-slate-400 font-medium">Chunked per-year JSON backup for Question Bank integrity.</p>
               </div>
               
               <div className="flex gap-4">
                 <button 
-                  onClick={handleDump}
-                  disabled={backupLoading || !backupStatus}
-                  className="bg-slate-900 text-white px-8 py-4 rounded-2xl font-black hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-50"
+                  onClick={() => handleDump(null)}
+                  disabled={backupLoading || !backupStatus || (backupStatus?.neededLevels?.length || 0) === 0}
+                  className="bg-slate-900 text-white px-8 py-4 rounded-2xl font-black hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
-                  TRIGGER DUMP
+                  {activeBackupLevel === 'NEEDED'
+                    ? 'BACKING UP...'
+                    : `BACKUP NEEDED ONLY (${backupStatus?.neededLevels?.length || 0})`}
                 </button>
                 
                 <button 
-                  onClick={handleRestore}
+                  onClick={() => handleRestore(null)}
                   disabled={backupLoading || !backupStatus?.exists}
-                  className="bg-rose-600 text-white px-8 py-4 rounded-2xl font-black hover:bg-rose-700 transition-all active:translate-y-[2px] disabled:opacity-50 disabled:grayscale"
+                  className="bg-rose-600 text-white px-8 py-4 rounded-2xl font-black hover:bg-rose-700 transition-all active:translate-y-[2px] disabled:opacity-50 disabled:grayscale cursor-pointer"
                 >
-                  EMERGENCY RESTORE
+                  {activeBackupLevel === 'ALL' ? 'RESTORING...' : 'EMERGENCY RESTORE ALL'}
                 </button>
               </div>
             </div>
@@ -164,23 +184,86 @@ export default function AdminSettingsPage() {
                   />
                   <StatusCard 
                     label="VAULT STATUS" 
-                    value={backupStatus.exists ? "SECURED" : "MISSING"} 
-                    color={backupStatus.exists ? "text-green-600" : "text-rose-600"}
+                    value={backupStatus.exists ? (isDesynced ? "NEEDS SYNC" : "SECURED") : "MISSING"} 
+                    color={backupStatus.exists ? (isDesynced ? "text-amber-400" : "text-green-600") : "text-rose-600"}
                   />
                 </div>
 
                 {isDesynced && (
-                  <div className="p-6 bg-amber-50 border-4 border-amber-400 rounded-2xl flex items-center gap-4 animate-pulse">
+                  <div className="p-6 bg-amber-50 border-4 border-amber-400 rounded-2xl flex items-center gap-4">
                     <span className="text-3xl">⚠️</span>
                     <p className="text-amber-900 font-black text-sm uppercase">
-                      Desync Detected: {backupStatus.dbCount - backupStatus.backupCount} new questions are not yet protected!
+                      Desync Detected: {backupStatus.dbCount - backupStatus.backupCount} new/changed questions across {backupStatus.neededLevels?.join(', ') || 'vault'}!
                     </p>
                   </div>
                 )}
 
-                {backupStatus.exists && (
+                {/* Per-Primary-Year Chunked Backups */}
+                {backupStatus.levels && (
+                  <div className="overflow-hidden rounded-2xl border border-slate-600">
+                    <table className="min-w-full divide-y divide-slate-600">
+                      <thead className="bg-slate-800">
+                        <tr>
+                          <th className="px-5 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Primary Year</th>
+                          <th className="px-5 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Live DB</th>
+                          <th className="px-5 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Vaulted</th>
+                          <th className="px-5 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Size</th>
+                          <th className="px-5 py-3 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                          <th className="px-5 py-3 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-600 bg-slate-800/50">
+                        {backupStatus.levels.map((lvl) => (
+                          <tr key={lvl.level} className="hover:bg-slate-600/30 transition-colors">
+                            <td className="px-5 py-4 font-black text-white text-sm">{lvl.level}</td>
+                            <td className="px-5 py-4 font-mono text-sm text-slate-200">{lvl.dbCount}</td>
+                            <td className="px-5 py-4 font-mono text-sm text-slate-200">{lvl.backupCount}</td>
+                            <td className="px-5 py-4 font-mono text-xs text-slate-400">{lvl.exists ? `${lvl.sizeKB} KB` : '—'}</td>
+                            <td className="px-5 py-4">
+                              {lvl.needsBackup ? (
+                                <span className="text-[10px] font-black px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 uppercase">
+                                  Needs Backup
+                                </span>
+                              ) : lvl.dbCount === 0 && !lvl.exists ? (
+                                <span className="text-[10px] font-black px-2.5 py-1 rounded-lg bg-slate-700 text-slate-400 uppercase">
+                                  Empty
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-black px-2.5 py-1 rounded-lg bg-green-500/20 text-green-300 border border-green-400/40 uppercase">
+                                  Synced
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-5 py-4 text-right space-x-2">
+                              <button
+                                onClick={() => handleDump(lvl.level)}
+                                disabled={backupLoading || (lvl.dbCount === 0 && !lvl.exists)}
+                                className={`px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 ${
+                                  lvl.needsBackup
+                                    ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                                }`}
+                              >
+                                {activeBackupLevel === lvl.level ? 'Syncing...' : 'Backup'}
+                              </button>
+                              <button
+                                onClick={() => handleRestore(lvl.level)}
+                                disabled={backupLoading || !lvl.exists}
+                                className="px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-rose-600/80 text-white hover:bg-rose-600 transition-all cursor-pointer disabled:opacity-30"
+                              >
+                                Restore
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {backupStatus.lastGenerated && (
                   <div className="pt-4 border-t-2 border-slate-100 flex justify-between items-center text-[10px] font-mono text-slate-400 uppercase tracking-widest">
-                    <span>Database Vault: public.DataFortressBackup (master_backup)</span>
+                    <span>Database Vault: public.DataFortressBackup (Per-Year Chunks)</span>
                     <span>Last Sync: {new Date(backupStatus.lastGenerated).toLocaleString()}</span>
                   </div>
                 )}

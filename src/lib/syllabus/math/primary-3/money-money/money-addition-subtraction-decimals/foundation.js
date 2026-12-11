@@ -357,6 +357,11 @@ export const foundationLogic = (activeVariant, difficulty, type, isMCQ, isShort,
     }
   }
 
+  const bareAns = String(answer).replace(/^\$/, '');
+  const dollarAns = `$${bareAns}`;
+  answer = dollarAns;
+  const acceptedAnswers = [dollarAns, bareAns];
+
   const mcqOptionsStr = mcqOptions ? JSON.stringify(mcqOptions) : "[]";
   const solutionStepsStr = solutionSteps ? JSON.stringify(solutionSteps) : "[]";
 
@@ -382,6 +387,7 @@ export const foundationLogic = (activeVariant, difficulty, type, isMCQ, isShort,
     CRITICAL INSTRUCTION: For 'visualEngine', you MUST output EXACTLY the JSON object provided in the OUTPUT FORMAT template below. Do NOT hallucinate your own visual models.
     CRITICAL INSTRUCTION: For 'inputRequirement', you MUST output EXACTLY the JSON object provided in the OUTPUT FORMAT template below. Do NOT change the labels or steps.
     
-    ${getFormatInstructions(visualEngineStr, inputRequirementStr)}`
+    ${getFormatInstructions(visualEngineStr, inputRequirementStr)}`,
+    acceptedAnswers
   };
 };

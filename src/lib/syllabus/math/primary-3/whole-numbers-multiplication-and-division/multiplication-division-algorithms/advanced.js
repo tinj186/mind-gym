@@ -2,7 +2,7 @@ import { BarModelBuilder } from '@/lib/builders/BarModelBuilder';
 import { generateMultiplicationAlgorithmTables, generateLongDivisionAlgorithmTables, generateAlgorithmTables } from '@/lib/utils/math-html-utils';
 
 export const advancedLogic = (difficulty, activeVariant, type, context, selectedContextItem, getFormatInstructions) => {
-  const { name: firstName } = context;
+  const firstName = Array.isArray(context.name) ? context.name[0] : String(context.name || 'Siti');
   const isMCQ = type === 'MCQ';
   const isStructure = type === 'Structured';
 
@@ -49,15 +49,18 @@ export const advancedLogic = (difficulty, activeVariant, type, context, selected
         customConstraints = `
 - The correct option must exactly be "${answer}".
 - The wrong options must exactly include: "${d1}", "${d2}", and "${d3}".
-- DefectMap must map "${d1}" to "CONCEPTUAL_ERROR", "${d2}" to "CARELESS_CALCULATION", and "${d3}" to "CONCEPTUAL_ERROR".`;
+- DefectMap must map "${d1}" to "CONCEPTUAL_ERROR", "${d2}" to "CARELESS_CALCULATION", and "${d3}" to "CONCEPTUAL_ERROR".
+- CRITICAL: DO NOT modify the \`visualEngine\` payload in the JSON template. You MUST return it EXACTLY as provided, keeping \`whole\` and all "?" strings intact.`;
       } else {
         askText = `If A = ${baseValue}, and B is ${multiplier} times A, what is A + B?`;
         questionStemConstraint = `- The question stem must exactly be: "${askText}"`;
+        customConstraints = `
+- CRITICAL: DO NOT modify the \`visualEngine\` payload in the JSON template. You MUST return it EXACTLY as provided, keeping \`whole\` and all "?" strings intact.`;
       }
 
       visualEngineStr = JSON.stringify(BarModelBuilder.createComparison({
           whole: "?",
-          bar1: { name: firstName, value: "?" },
+          bar1: { name: firstName, value: String(baseValue) },
           bar2: { name: "Brother", segments: String(multiplier), value: "?" },
           className: "w-full max-w-2xl mx-auto",
           isStatic: false
@@ -106,14 +109,17 @@ export const advancedLogic = (difficulty, activeVariant, type, context, selected
         customConstraints = `
 - The correct option must exactly be "${answer}".
 - The wrong options must exactly include: "${d1}", "${d2}", and "${d3}".
-- DefectMap must map "${d1}" to "CONCEPTUAL_ERROR", "${d2}" to "CONCEPTUAL_ERROR", and "${d3}" to "CARELESS_CALCULATION".`;
+- DefectMap must map "${d1}" to "CONCEPTUAL_ERROR", "${d2}" to "CONCEPTUAL_ERROR", and "${d3}" to "CARELESS_CALCULATION".
+- CRITICAL: DO NOT modify the \`visualEngine\` payload in the JSON template. You MUST return it EXACTLY as provided, keeping \`whole\` and all "?" strings intact.`;
       } else {
         askText = `If A + B = ${total}, and B is ${multiplier} times A, what is A?`;
         questionStemConstraint = `- The question stem must exactly be: "${askText}"`;
+        customConstraints = `
+- CRITICAL: DO NOT modify the \`visualEngine\` payload in the JSON template. You MUST return it EXACTLY as provided, keeping \`whole\` and all "?" strings intact.`;
       }
 
       visualEngineStr = JSON.stringify(BarModelBuilder.createComparison({
-          whole: "?",
+          whole: String(total),
           bar1: { name: firstName, value: "?" },
           bar2: { name: "Brother", segments: String(multiplier), value: "?" },
           className: "w-full max-w-2xl mx-auto",
@@ -550,9 +556,21 @@ export const advancedLogic = (difficulty, activeVariant, type, context, selected
       questionStemConstraint = `- The question stem must exactly be: "${askText}"`;
     }
 
+    const isShort = !isMCQ && !isStructure;
     visualEngineStr = JSON.stringify(BarModelBuilder.createComparison({
-        bar1: { name: firstName, value: "?" },
-        bar2: { name: "Brother", segments: String(multiplier), value: "?" },
+        ...(questionType === 1 ? { whole: "?" } : {}),
+        bar1: {
+          name: isShort ? "A" : firstName,
+          value: String(baseValue),
+          layoutSize: 1,
+          ...(questionType === 2 ? { difference: "?" } : {})
+        },
+        bar2: {
+          name: isShort ? "B" : "Brother",
+          segments: String(multiplier),
+          value: "?",
+          layoutSize: multiplier
+        },
         className: "w-full max-w-2xl mx-auto",
         isStatic: false
     }));

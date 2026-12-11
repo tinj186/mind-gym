@@ -1,4 +1,4 @@
-import { getRandomNames, getRandomLocations, getRandomLengthItems } from '../../../../../utils/variable-bank.js';
+import { getRandomNames, getRandomRectangleItems } from '../../../../../utils/variable-bank.js';
 
 function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -11,9 +11,7 @@ export const foundationLogic = (activeVariant, isMCQ, isShort, isStructure, topi
 
   const unit = Math.random() < 0.5 ? "cm" : "m";
   const person = getRandomNames(1)[0];
-  const mPlaces = ["garden", "playground", "room", "hall", "park"];
-  const cmItems = ["photo frame", "card", "stamp", "tile", "sticker", "piece of cardboard", "label"];
-  const item = unit === "m" ? mPlaces[getRandomInt(0, mPlaces.length - 1)] : cmItems[getRandomInt(0, cmItems.length - 1)];
+  const item = getRandomRectangleItems(unit)[0];
 
   if (activeVariant === 'foundation_perimeter_square') {
     // 4×S = P
@@ -91,7 +89,7 @@ Type: ${zodType}
 Difficulty: ${zodDiff}
 
 CRITICAL INSTRUCTION: You MUST construct the "content" object using the EXACT strings provided below:
-- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY replacing the placeholders. Preserve exact math values. NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
+- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY naturally. Preserve exact math values, "${item}", and unit "${unit}" (NEVER change "${item}" to a building/place when the unit is cm). NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
 - For content.finalAnswer, use: "${finalAnswer}"
 - For content.hint, use: "${mode === 1 ? 'Multiply the side by 4.' : 'Divide the perimeter by 4.'}"
 - For content.solutionSteps, use: ${sysSolutionSteps}
@@ -182,7 +180,7 @@ Type: ${zodType}
 Difficulty: ${zodDiff}
 
 CRITICAL INSTRUCTION: You MUST construct the "content" object using the EXACT strings provided below:
-- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY replacing the placeholders. Preserve exact math values. NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
+- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY naturally. Preserve exact math values, "${item}", and unit "${unit}" (NEVER change "${item}" to a building/place when the unit is cm). NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
 - For content.finalAnswer, use: "${finalAnswer}"
 - For content.hint, use: "${mode === 1 ? 'Add all 4 sides together: Length + Width + Length + Width.' : 'Subtract the two widths from the perimeter, then divide by 2.'}"
 - For content.solutionSteps, use: ${sysSolutionSteps}
@@ -305,7 +303,7 @@ Type: ${zodType}
 Difficulty: ${zodDiff}
 
 CRITICAL INSTRUCTION: You MUST construct the "content" object using the EXACT strings provided below:
-- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY replacing the placeholders. Preserve exact math values. NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
+- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY naturally. Preserve exact math values, "${item}", and unit "${unit}" (NEVER change "${item}" to a building/place when the unit is cm). NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
 - For content.finalAnswer, use: "${finalAnswer}"
 - For content.hint, use: "${mode === 1 ? 'Add all the outer sides together.' : 'Add all the known sides, then subtract from the total perimeter.'}"
 - For content.solutionSteps, use: ${sysSolutionSteps}
@@ -382,7 +380,7 @@ Type: ${zodType}
 Difficulty: ${zodDiff}
 
 CRITICAL INSTRUCTION: You MUST construct the "content" object using the EXACT strings provided below:
-- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY replacing the placeholders. Preserve exact math values. NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
+- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY naturally. Preserve exact math values, "${item}", and unit "${unit}" (NEVER change "${item}" to a building/place when the unit is cm). NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
 - For content.finalAnswer, use: "${finalAnswer}"
 - For content.hint, use: "Find the perimeter of both shapes first, then subtract to find the difference."
 - For content.solutionSteps, use: ${sysSolutionSteps}
@@ -446,7 +444,7 @@ Type: ${zodType}
 Difficulty: ${zodDiff}
 
 CRITICAL INSTRUCTION: You MUST construct the "content" object using the EXACT strings provided below:
-- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY replacing the placeholders. Preserve exact math values. NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
+- For content.questionText, ${(isStructure || (!isShort && !isMCQ)) ? `rewrite the following STORY naturally. Preserve exact math values, "${item}", and unit "${unit}" (NEVER change "${item}" to a building/place when the unit is cm). NEVER add extra questions. DO NOT include "STORY:" prefix.\\n${askText}` : `use: "${askText}"`}
 - For content.finalAnswer, use: "${finalAnswer}"
 - For content.hint, use: "Find the total perimeter first, then multiply it by the cost per unit."
 - For content.solutionSteps, use: ${sysSolutionSteps}
