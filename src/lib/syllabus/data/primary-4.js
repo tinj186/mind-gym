@@ -319,7 +319,8 @@ export const primary4Syllabus = [
         "name": "Decimal Place Values",
         "allowedTypes": [
           QUESTION_TYPES.SHORT_QUESTION.label,
-          QUESTION_TYPES.MCQ.label
+          QUESTION_TYPES.MCQ.label,
+          QUESTION_TYPES.STRUCTURED.label
         ],
         "blueprint": "Focus on decimal place values in accordance with Singapore MOE syllabus learning outcomes.",
         "visualType": "DECIMAL_GRID",
@@ -337,7 +338,8 @@ export const primary4Syllabus = [
         "name": "Decimal Comparison/Ordering",
         "allowedTypes": [
           QUESTION_TYPES.SHORT_QUESTION.label,
-          QUESTION_TYPES.MCQ.label
+          QUESTION_TYPES.MCQ.label,
+          QUESTION_TYPES.STRUCTURED.label
         ],
         "blueprint": "Focus on decimal comparison/ordering in accordance with Singapore MOE syllabus learning outcomes.",
         "visualType": "NUMBER_CARDS",

@@ -12,9 +12,10 @@ export const ESSENTIAL_VISUALS = [
   "GRID_DISPLAY", "GRID_DRAWING_CANVAS", "FRACTION_DISPLAY", "FRACTION_PIZZA_VISUALIZER", "FRACTION_BAR_VISUALIZER",
   "MASS_SCALE", "VOLUME_BEAKER", "STATIC_IMAGE", "HTML_CONTENT", "BAR_MODEL", "FACT_TRIANGLE",
   "SQUARE_GRID_SHAPE", "GEOMETRY_POLYGON", "AREA_PERIMETER_EXPLORER", "ANGLE_VISUALIZER", "LINE_AND_POLYGON",
-  "BAR_GRAPH", "BAR_GRAPH_VISUALIZER", "NUMBER_LINE", "NUMBER_SEQUENCE_BLOCKS", "TABLE_PATTERN_VISUALIZER",
+  "BAR_GRAPH", "BAR_GRAPH_VISUALIZER", "NUMBER_LINE", "DECIMAL_NUMBER_LINE", "NUMBER_SEQUENCE_BLOCKS", "TABLE_PATTERN_VISUALIZER",
   "GRID_ARRAY", "GRID_ARRAY_VISUALIZER", "FACTOR_RAINBOW", "FACTOR_RAINBOW_VISUALIZER",
-  "VENN_DIAGRAM", "VENN_DIAGRAM_VISUALIZER", "REPEATING_PATTERN", "REPEATING_PATTERN_VISUALIZER"
+  "VENN_DIAGRAM", "VENN_DIAGRAM_VISUALIZER", "REPEATING_PATTERN", "REPEATING_PATTERN_VISUALIZER",
+  "PLACE_VALUE_DISK_GRID", "THOUSANDTHS_GRID_10X10", "DECIMAL_PLACE_VALUE_ALIGNER"
   // "PICTURE_GRAPH_DISPLAY" // Not essential, lazy-loaded
 ];
 
@@ -40,6 +41,8 @@ const NumberBond = lazy(() => import('./modules/NumberBond'));
 const FactTriangle = lazy(() => import('./modules/FactTriangle'));
 const Shape = lazy(() => import('./modules/Shape'));
 const PlaceValueChart = lazy(() => import('./modules/PlaceValueChart'));
+const ThousandthsGrid = lazy(() => import('./modules/ThousandthsGrid'));
+const DecimalPlaceValueAligner = lazy(() => import('./modules/DecimalPlaceValueAligner'));
 const ClockDisplay = lazy(() => import('./modules/ClockDisplay'));
 const ShapeDisplay = lazy(() => import('./modules/ShapeDisplay'));
 const Shape3D = lazy(() => import('./modules/Shape3D'));
@@ -81,11 +84,12 @@ export default function VisualRenderer({ type, ...props }) {
   if (!activeType || activeType === "NONE" || activeType === "") return null;
 
   return (
-    <Suspense fallback={
-      <div className="text-center text-[10px] font-black uppercase text-slate-300 tracking-widest animate-pulse py-6">
-        Loading Layout Engine Component...
-      </div>
-    }>
+    <div data-math-visual="true" className="text-slate-900 dark:bg-slate-100 dark:rounded-2xl dark:p-2">
+      <Suspense fallback={
+        <div className="text-center text-[10px] font-black uppercase text-slate-300 tracking-widest animate-pulse py-6">
+          Loading Layout Engine Component...
+        </div>
+      }>
       {(() => {
         switch (activeType) {
           case 'TIMETABLE': return <Timetable data={props.visualEngine?.componentData || props.data} />;
@@ -125,7 +129,8 @@ export default function VisualRenderer({ type, ...props }) {
           case 'NUMBER_SEQUENCE_BLOCKS': return <NumberSequenceBlocks data={props.visualEngine?.componentData || props.data} hideCardStyles={props.hideCardStyles} />;
           case 'TABLE_PATTERN_VISUALIZER': return <TablePatternVisualizer data={props.visualEngine?.componentData || props.data} hideCardStyles={props.hideCardStyles} />;
           case 'NUMBER_LINE':
-          case 'NUMBER_LINE_ADVANCED': return <NumberLine data={props.visualEngine?.componentData || props.data} />;
+          case 'NUMBER_LINE_ADVANCED':
+          case 'DECIMAL_NUMBER_LINE': return <NumberLine data={props.visualEngine?.componentData || props.data} />;
           case 'EQUAL_GROUPS': return <EqualGroups {...props} />;
           case 'GROUPING_WORKSPACE': return <GroupingWorkspaceModule {...props} />;
           case 'ORDINAL_LINE': return <OrdinalLine {...props} />;
@@ -140,7 +145,10 @@ export default function VisualRenderer({ type, ...props }) {
           case 'REPEATING_PATTERN_VISUALIZER': return <RepeatingPatternVisualizer data={props.visualEngine?.componentData || props.data} />;
           case 'GRID_ARRAY':
           case 'GRID_ARRAY_VISUALIZER': return <GridArrayVisualizer data={props.visualEngine?.componentData || props.data} />;
-          case 'PLACE_VALUE_CHART': return <PlaceValueChart data={props.visualEngine?.componentData || props.data} />;
+          case 'PLACE_VALUE_CHART':
+          case 'PLACE_VALUE_DISK_GRID': return <PlaceValueChart data={props.visualEngine?.componentData || props.data} />;
+          case 'THOUSANDTHS_GRID_10X10': return <ThousandthsGrid data={props.visualEngine?.componentData || props.data} />;
+          case 'DECIMAL_PLACE_VALUE_ALIGNER': return <DecimalPlaceValueAligner data={props.visualEngine?.componentData || props.data} />;
           case 'SHAPE': return <Shape {...props} />;
           case 'SHAPE_3D': return <Shape3D data={props.visualEngine?.componentData || props.data} />;
           case 'SHAPE_3D_PATTERN': return <Shape3DPattern data={props.visualEngine?.componentData || props.data} />;
@@ -211,6 +219,7 @@ export default function VisualRenderer({ type, ...props }) {
             );
         }
       })()}
-    </Suspense>
+      </Suspense>
+    </div>
   );
 }

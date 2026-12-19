@@ -637,13 +637,13 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
   // Safety Catch for empty workouts or loading errors
   if (!normalizedQuestion) {
     return (
-      <div className="max-w-4xl mx-auto p-12 text-center space-y-8 bg-white border-4 border-slate-50 rounded-[3rem] shadow-xl">
+      <div className="max-w-4xl mx-auto p-12 text-center space-y-8 bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-[3rem] shadow-xl">
         <div className="text-4xl mb-4">🏋️</div>
-        <h2 className="text-2xl font-black text-slate-900">Arena Empty</h2>
+        <h2 className="text-2xl font-black text-slate-900 dark:text-white">Arena Empty</h2>
         <p className="text-slate-400">We couldn't find enough exercises for your current level.</p>
         <div className="flex gap-4 justify-center pt-4">
           <button onClick={() => window.location.reload()} className="px-8 py-3 bg-blue-600 text-white rounded-full font-black text-sm hover:bg-blue-700 transition-colors">↻ Retry Load</button>
-          <button onClick={() => window.location.replace('/math')} className="px-8 py-3 bg-slate-100 text-slate-600 rounded-full font-black text-sm hover:bg-slate-200 transition-colors">Exit Arena</button>
+          <button onClick={() => window.location.replace('/math')} className="px-8 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full font-black text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Exit Arena</button>
         </div>
       </div>
     );
@@ -653,17 +653,17 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
     <div className="max-w-5xl mx-auto p-8 space-y-8">
       {/* Session Title Header */}
       <div className="flex flex-col mb-2 relative">
-        <div className="absolute right-0 top-0 text-[10px] font-mono text-slate-300 select-all" title="Question ID">{normalizedQuestion.id}</div>
+        <div className="absolute right-0 top-0 text-[10px] font-mono text-slate-300 dark:text-slate-600 select-all" title="Question ID">{normalizedQuestion.id}</div>
         <span className="text-[10px] font-black text-blue-500 uppercase tracking-[0.3em] block">
           Syllabus_Mode // {title.toUpperCase().replace(/\s/g, '_')}
         </span>
-        <h1 className="text-2xl font-black text-slate-900 tracking-tighter">{title}</h1>
+        <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter">{title}</h1>
       </div>
 
       <div className="flex justify-between items-center">
         <div className="flex gap-2">
           {initialQuestions.map((_, i) => (
-            <div key={i} className={`h-2 w-8 rounded-full transition-colors ${i < currentIndex ? 'bg-green-500' : i === currentIndex ? 'bg-blue-500' : 'bg-slate-100'}`} />
+            <div key={i} className={`h-2 w-8 rounded-full transition-colors ${i < currentIndex ? 'bg-green-500' : i === currentIndex ? 'bg-blue-500' : 'bg-slate-100 dark:bg-slate-800'}`} />
           ))}
         </div>
       </div>
@@ -674,11 +674,11 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
           initial={{ x: 20, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -20, opacity: 0 }}
-          className="bg-white border-4 border-slate-50 rounded-[3rem] p-12 space-y-8 shadow-xl"
+          className="bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-[3rem] p-12 space-y-8 shadow-xl"
         >
-          <h3 className="text-3xl font-black text-slate-900 whitespace-pre-line"><FractionText text={normalizedQuestion.question} /></h3>
+          <h3 className="text-3xl font-black text-slate-900 dark:text-white whitespace-pre-line"><FractionText text={normalizedQuestion.question} /></h3>
           {normalizedQuestion.inputRequirement?.inputType === 'MULTI_STEP_INPUT' && (
-            <p className="text-slate-500 font-bold text-lg">✏️ Write your working and final answer below.</p>
+            <p className="text-slate-500 dark:text-slate-400 font-bold text-lg">✏️ Write your working and final answer below.</p>
           )}
 
           {/* 
@@ -743,9 +743,9 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
                       disabled={feedback === 'correct'}
                       onClick={() => handleAnswer(opt.replace(/^[A-D]:\s*/, '').trim())}
                       onMouseMove={() => { if (focusedOptionIndex !== idx) setFocusedOptionIndex(idx) }}
-                      className={`text-left p-6 border-4 rounded-2xl text-xl font-black transition-all active:scale-95 disabled:opacity-50 ${focusedOptionIndex === idx ? 'border-slate-900 ring-4 ring-blue-200 bg-slate-50 scale-[1.02]' : 'border-slate-200'}`}
+                      className={`text-left p-6 border-4 rounded-2xl text-xl font-black transition-all active:scale-95 disabled:opacity-50 text-slate-900 dark:text-slate-100 ${focusedOptionIndex === idx ? 'border-slate-900 dark:border-blue-400 ring-4 ring-blue-200 dark:ring-blue-500/30 bg-slate-50 dark:bg-slate-800 scale-[1.02]' : 'border-slate-200 dark:border-slate-700 dark:bg-slate-800/40'}`}
                     >
-                    <span className="inline-block w-8 h-8 rounded-full border-2 border-slate-900 text-center leading-7 mr-4 text-sm">{['A','B','C','D'][idx] || idx + 1}</span>
+                    <span className="inline-block w-8 h-8 rounded-full border-2 border-slate-900 dark:border-slate-400 text-center leading-7 mr-4 text-sm">{['A','B','C','D'][idx] || idx + 1}</span>
                     <FractionText text={opt.replace(/^[A-D]:\s*/, '')} />
                   </button>
                 ))}

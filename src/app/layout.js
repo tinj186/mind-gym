@@ -7,6 +7,10 @@ import GlobalFooter from '@/components/layout/GlobalFooter';
 import CookieBanner from '@/components/layout/CookieBanner';
 import { Analytics } from "@vercel/analytics/next";
 
+export const viewport = {
+  colorScheme: 'light dark',
+};
+
 export const metadata = {
   title: 'The Learn Reps | Free Primary Math Worksheets (Singapore MOE)',
   description: 'Generate free, syllabus-aligned Primary 1, Primary 2, and Primary 3 math worksheets. Upgrade to the S$29.90 Annual Pass for automated marking and granular \'Synapse Strength\' performance tracking.',

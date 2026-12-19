@@ -5,50 +5,52 @@ import React from 'react';
 export default function NumberLine({ data }) {
   if (!data) return null;
 
-  const min = Number(data.min ?? data.startValue ?? 0);
-  const max = Number(data.max ?? data.endValue ?? 100);
+  const min = Number(data.min ?? data.startValue ?? data.startVal ?? 0);
+  const max = Number(data.max ?? data.endValue ?? data.endVal ?? 100);
   const range = max - min;
   if (range <= 0) return null;
 
-  const tickCount = Number(data.numIntervals ?? 10);
+  const tickCount = Number(data.numIntervals ?? data.divisions ?? 10);
   const step = range / tickCount;
+  const fmtNum = (n) => Number(n.toFixed(6)).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
   // Determine target / marked value
+  const rawTarget = data.targetPoint !== undefined ? data.targetPoint : data.targetIndex;
   let markedValue = null;
-  if (data.targetPoint !== undefined && data.targetPoint !== null) {
-    if (typeof data.targetPoint === 'number' && data.targetPoint <= tickCount) {
-      markedValue = min + data.targetPoint * step;
+  if (rawTarget !== undefined && rawTarget !== null) {
+    if (typeof rawTarget === 'number' && rawTarget <= tickCount) {
+      markedValue = min + rawTarget * step;
     } else {
-      markedValue = Number(data.targetPoint);
+      markedValue = Number(rawTarget);
     }
   } else if (data.markedValue !== undefined && data.markedValue !== null) {
     markedValue = Number(data.markedValue);
   }
 
-  const markedLabel = data.markedLabel ?? (data.targetPoint !== undefined ? "?" : (markedValue !== null ? markedValue.toLocaleString() : ''));
+  const markedLabel = data.markedLabel ?? (rawTarget !== undefined && rawTarget !== null ? "?" : (markedValue !== null ? fmtNum(markedValue) : ''));
   const markedPct = markedValue !== null ? Math.min(100, Math.max(0, ((markedValue - min) / range) * 100)) : null;
 
   // Build ticks and labels
   const ticks = [];
   for (let i = 0; i <= tickCount; i++) {
-    const val = min + i * step;
+    const val = Number((min + i * step).toFixed(6));
     const pct = (i / tickCount) * 100;
     
     let label = null;
     if (data.labeledPoints && Array.isArray(data.labeledPoints)) {
       const match = data.labeledPoints.find(lp => {
-        if (typeof lp === 'number') return lp === i || lp === val;
+        if (typeof lp === 'number') return lp === i || Math.abs(lp - val) < 1e-6;
         if (typeof lp === 'object' && lp !== null) {
-          return lp.index === i || lp.value === val;
+          return lp.index === i || (lp.value !== undefined && Math.abs(lp.value - val) < 1e-6);
         }
         return false;
       });
       if (match !== undefined) {
-        label = typeof match === 'object' && match?.label ? match.label : val.toLocaleString();
+        label = typeof match === 'object' && match?.label ? match.label : fmtNum(val);
       }
     } else {
-      if (i === 0) label = data.minLabel ?? min.toLocaleString();
-      else if (i === tickCount) label = data.maxLabel ?? max.toLocaleString();
+      if (i === 0) label = data.minLabel ?? fmtNum(min);
+      else if (i === tickCount) label = data.maxLabel ?? fmtNum(max);
       else if (tickCount % 2 === 0 && i === tickCount / 2 && data.midLabel) label = data.midLabel;
     }
 
@@ -67,6 +69,42 @@ export default function NumberLine({ data }) {
               style={{ width: `${markedPct}%` }}
             />
           )}
+
+          {/* Optional Shaded Range between two bounds */}
+          {data.highlightRange && data.highlightRange.start !== undefined && data.highlightRange.end !== undefined && (() => {
+            const rStart = Math.min(100, Math.max(0, ((Number(data.highlightRange.start) - min) / range) * 100));
+            const rEnd = Math.min(100, Math.max(0, ((Number(data.highlightRange.end) - min) / range) * 100));
+            const left = Math.min(rStart, rEnd);
+            const width = Math.max(0, Math.abs(rEnd - rStart));
+            return (
+              <div
+                className="absolute h-full bg-emerald-300/80 rounded-full pointer-events-none z-10"
+                style={{ left: `${left}%`, width: `${width}%` }}
+              />
+            );
+          })()}
+
+          {/* Multiple Lettered Markers (e.g. A, B, C) */}
+          {Array.isArray(data.markers) && data.markers.map((m, mIdx) => {
+            const mVal = Number(m.value);
+            if (isNaN(mVal)) return null;
+            const mPct = Math.min(100, Math.max(0, ((mVal - min) / range) * 100));
+            const pinColors = ['bg-blue-500 text-white', 'bg-emerald-500 text-white', 'bg-rose-500 text-white', 'bg-purple-500 text-white'];
+            const pinClass = pinColors[mIdx % pinColors.length];
+            return (
+              <div
+                key={`marker-${mIdx}`}
+                className="absolute -translate-x-1/2 flex flex-col items-center pointer-events-none z-30"
+                style={{ left: `${mPct}%`, bottom: 'calc(50% - 7px)' }}
+              >
+                <div className={`px-2.5 py-0.5 ${pinClass} border-2 border-slate-900 font-black text-xs sm:text-sm rounded-full shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] whitespace-nowrap`}>
+                  {m.isHidden ? `${m.label}: ?` : m.label}
+                </div>
+                <div className="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[7px] border-t-slate-900 -mt-[1px]" />
+                <div className="w-3 h-3 bg-white border-2 border-slate-900 rounded-full mt-0.5" />
+              </div>
+            );
+          })}
 
           {/* Floating Marker for Target Value (positioned relative to the track) */}
           {markedPct !== null && (
