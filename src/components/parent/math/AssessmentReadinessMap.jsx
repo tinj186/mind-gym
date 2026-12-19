@@ -61,7 +61,7 @@ export default function AssessmentReadinessMap({ masteryData = [], examData = []
               {/* Metrics Grid */}
               <div className="flex gap-4 items-center">
                 <div className="flex flex-col items-end">
-                  <span className="text-[10px] font-black tracking-widest text-indigo-900/40 uppercase">Conceptual Mastery</span>
+                  <span className="text-[10px] font-black tracking-widest text-indigo-900/40 dark:text-slate-400 uppercase">Conceptual Mastery</span>
                   <span className="text-3xl font-black tabular-nums text-indigo-950">{item.conceptualMastery}%</span>
                 </div>
                 <div className="w-8 h-px bg-indigo-100 rotate-90 md:rotate-0"></div>

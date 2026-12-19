@@ -59,7 +59,8 @@ export default function ProficiencyHeatmap({ data = [] }) {
                     type="category" 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{ fill: '#312e81', fontWeight: 700, fontSize: 12, textTransform: 'uppercase' }} 
+                    tick={{ fill: 'currentColor', fontWeight: 700, fontSize: 12, textTransform: 'uppercase' }} 
+                    className="text-indigo-950 dark:text-slate-200"
                     width={150} 
                   />
                   <Bar 
@@ -81,7 +82,7 @@ export default function ProficiencyHeatmap({ data = [] }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-96 flex items-center justify-center border-4 border-dashed border-indigo-50 rounded-[2rem] text-center text-indigo-900/40 font-bold uppercase tracking-widest">
+            <div className="h-96 flex items-center justify-center border-4 border-dashed border-indigo-50 dark:border-slate-700 rounded-[2rem] text-center text-indigo-900/40 dark:text-slate-400 font-bold uppercase tracking-widest">
               No Syllabus Data Recorded
             </div>
           )}
@@ -129,7 +130,7 @@ export default function ProficiencyHeatmap({ data = [] }) {
               </div>
             </div>
           ) : (
-            <div className="p-8 bg-indigo-50/50 border border-indigo-100 rounded-[2.5rem] h-full flex flex-col items-center justify-center text-center text-indigo-900/40">
+            <div className="p-8 bg-indigo-50/50 dark:bg-slate-800/60 border border-indigo-100 dark:border-slate-700 rounded-[2.5rem] h-full flex flex-col items-center justify-center text-center text-indigo-900/40 dark:text-slate-300">
               <div className="text-4xl mb-4">👆</div>
               <p className="font-bold uppercase tracking-widest text-sm">Click any bar</p>
               <p className="text-xs font-medium mt-2">to view detailed analytics</p>

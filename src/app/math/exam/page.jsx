@@ -46,7 +46,7 @@ export default async function MockExamPage() {
 
   if (totalQuestionsCount === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50 text-center">
+      <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50 dark:bg-slate-950 text-center">
         <div className="max-w-md w-full bg-white p-12 rounded-[2.5rem] shadow-sm border border-slate-200">
           <div className="w-32 h-32 mx-auto mb-8 bg-slate-50 rounded-full flex items-center justify-center">
             {/* Friendly Empty Folder SVG */}
@@ -66,7 +66,7 @@ export default async function MockExamPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 py-12">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 py-12">
       <ArenaSession 
         studentId={studentId}
         level={profile.primaryLevel}

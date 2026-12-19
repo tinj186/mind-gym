@@ -31,7 +31,7 @@ export default async function DailyWorkoutPage({ searchParams }) {
 
   if (!workoutSet || workoutSet.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8 text-center bg-white">
+      <div className="min-h-screen flex items-center justify-center p-8 text-center bg-white dark:bg-slate-950">
         <div className="max-w-md space-y-4 border-4 border-black p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
           <h2 className="text-2xl font-black text-slate-900 uppercase">Arena Empty</h2>
           <p className="text-slate-500 font-bold">
@@ -51,7 +51,7 @@ export default async function DailyWorkoutPage({ searchParams }) {
 
   // 4. Launch the decoupled client session controller using server state
   return (
-    <div className="min-h-screen bg-slate-50 py-12">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12">
       <WorkoutSession 
         studentId={studentId}
         level={profile.primaryLevel}

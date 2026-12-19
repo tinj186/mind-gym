@@ -93,7 +93,7 @@ export default async function StudentGymView({ levelOverride }) {
 
   return (
     <StudentProvider initialLevel={currentLevel}>
-      <div className={`min-h-screen ${theme.pageBg || 'bg-white'} p-6 max-w-7xl mx-auto`}>
+      <div className={`min-h-screen ${theme.pageBg || 'bg-white'} dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 dark:bg-slate-950 p-6 max-w-7xl mx-auto`}>
         {/* Gym Header Section */}
         <header className="mb-8 flex justify-between items-end">
           <div className="flex flex-col">

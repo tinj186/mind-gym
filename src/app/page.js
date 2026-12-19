@@ -130,7 +130,7 @@ export default function PublicLandingPage() {
 
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
 
       {/* Hero Section */}
       <main className="max-w-4xl mx-auto px-6 py-16 text-center">
@@ -335,7 +335,7 @@ export default function PublicLandingPage() {
                   </p>
                   <button 
                     onClick={handleCheckout}
-                    className="bg-white text-slate-900 font-black px-8 py-4 rounded-xl hover:scale-105 transition-transform shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+                    className="bg-white dark:bg-white text-slate-900 dark:text-slate-900 font-black px-8 py-4 rounded-xl hover:scale-105 transition-transform shadow-[0_0_40px_rgba(255,255,255,0.3)]"
                   >
                     Start 7-Day Free Trial <span className="text-xs font-normal opacity-80">(Then S$29.90/year)</span>
                   </button>

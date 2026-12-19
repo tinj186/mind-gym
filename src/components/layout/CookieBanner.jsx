@@ -44,7 +44,7 @@ export default function CookieBanner() {
           </button>
           <button 
             onClick={handleAcceptAll}
-            className="px-6 py-2 text-sm font-bold text-slate-900 bg-white rounded-lg hover:bg-slate-200 transition-colors"
+            className="px-6 py-2 text-sm font-bold text-slate-900 bg-white dark:bg-white dark:text-slate-900 rounded-lg hover:bg-slate-200 transition-colors"
           >
             Accept all
           </button>
