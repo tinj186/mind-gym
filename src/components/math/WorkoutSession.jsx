@@ -662,13 +662,13 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
     if (!sentinel || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
+        if (!entry.isIntersecting && entry.boundingClientRect.top < 76) {
           setIsQuestionCompact(true);
         } else if (entry.isIntersecting) {
           setIsQuestionCompact(false);
         }
       },
-      { threshold: 0 }
+      { threshold: 0, rootMargin: '-76px 0px 0px 0px' }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
@@ -707,9 +707,9 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
           <div
             className={`md:static md:max-h-none md:overflow-visible md:p-0 md:bg-transparent md:border-0 md:shadow-none md:rounded-none transition-all ${
               isQuestionCollapsed
-                ? 'sticky top-2 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-2 shadow-md'
+                ? 'sticky top-[4.75rem] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-2 shadow-md'
                 : isQuestionCompact
-                  ? 'sticky top-2 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl p-3 shadow-lg max-h-[38vh] overflow-y-auto overscroll-contain'
+                  ? 'sticky top-[4.75rem] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl p-3 shadow-lg max-h-[35vh] overflow-y-auto overscroll-contain'
                   : ''
             }`}
           >
