@@ -703,18 +703,18 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
         >
           <div ref={questionSentinelRef} className="h-0 w-full" aria-hidden="true" />
 
-          {/* Sticky Scrollable Question & Visual Pane on Mobile */}
+          {/* Sticky Scrollable Question & Visual Pane */}
           <div
-            className={`md:static md:max-h-none md:overflow-visible md:p-0 md:bg-transparent md:border-0 md:shadow-none md:rounded-none transition-all ${
+            className={`transition-all ${
               isQuestionCollapsed
                 ? 'sticky top-[4.75rem] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-2 shadow-md'
                 : isQuestionCompact
-                  ? 'sticky top-[4.75rem] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl p-3 shadow-lg max-h-[35vh] overflow-y-auto overscroll-contain'
+                  ? 'sticky top-[4.75rem] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl p-3 sm:p-4 shadow-lg max-h-[35vh] overflow-y-auto overscroll-contain'
                   : ''
             }`}
           >
             {(isQuestionCompact || isQuestionCollapsed) && (
-              <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 md:hidden">
+              <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-[11px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   {isQuestionCollapsed ? 'Question Hidden' : 'Question (Scrollable)'}
                 </span>
@@ -729,13 +729,13 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
             )}
 
             {isQuestionCollapsed && (
-              <p className="md:hidden text-sm font-bold text-slate-700 dark:text-slate-300 truncate">
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-300 truncate">
                 {normalizedQuestion.question}
               </p>
             )}
 
-            <div className={isQuestionCollapsed ? 'hidden md:block space-y-4 sm:space-y-6' : 'space-y-4 sm:space-y-6'}>
-              <h3 className={`${isQuestionCompact ? 'text-base sm:text-3xl' : 'text-xl sm:text-3xl'} font-black text-slate-900 dark:text-white whitespace-pre-line transition-all`}>
+            <div className={isQuestionCollapsed ? 'hidden' : 'space-y-4 sm:space-y-6'}>
+              <h3 className={`${isQuestionCompact ? 'text-base sm:text-xl' : 'text-xl sm:text-3xl'} font-black text-slate-900 dark:text-white whitespace-pre-line transition-all`}>
                 <FractionText text={normalizedQuestion.question} />
               </h3>
               {normalizedQuestion.inputRequirement?.inputType === 'MULTI_STEP_INPUT' && !isQuestionCompact && (
