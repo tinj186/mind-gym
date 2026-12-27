@@ -134,6 +134,10 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
       if (gradeLevel >= 2) {
         toolKeys.push({ command: ["insert", "\\frac{#?}{#?}", { mode: "math" }], label: "a/b" });
         toolKeys.push({ command: ["insert", "#?\\frac{#?}{#?}", { mode: "math" }], label: "c a/b" });
+        toolKeys.push({ command: "moveToPreviousChar", label: "◀", tooltip: "Move Left", class: "action font-black" });
+        toolKeys.push({ command: "moveToNextChar", label: "▶", tooltip: "Move Right", class: "action font-black" });
+        toolKeys.push({ command: "moveDown", label: "▼", tooltip: "Move to Denominator", class: "action font-black" });
+        toolKeys.push({ command: "moveToNextPlaceholder", label: "⇥ Next", tooltip: "Next Box", class: "action font-black text-blue-600" });
       }
       if (gradeLevel >= 3) {
         toolKeys.push({ command: ["insert", "^{\\circ}", { mode: "math" }], label: "deg" });
@@ -173,6 +177,10 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
       if (gradeLevel >= 2) {
         toolKeys.push({ command: ["insert", "\\frac{#?}{#?}", { mode: "math" }], label: "a/b" });
         toolKeys.push({ command: ["insert", "#?\\frac{#?}{#?}", { mode: "math" }], label: "c a/b" });
+        toolKeys.push({ command: "moveToPreviousChar", label: "◀", tooltip: "Move Left", class: "action font-black" });
+        toolKeys.push({ command: "moveToNextChar", label: "▶", tooltip: "Move Right", class: "action font-black" });
+        toolKeys.push({ command: "moveDown", label: "▼", tooltip: "Move to Denominator", class: "action font-black" });
+        toolKeys.push({ command: "moveToNextPlaceholder", label: "⇥ Next", tooltip: "Next Box", class: "action font-black text-blue-600" });
       }
       if (gradeLevel >= 3) {
         toolKeys.push({ command: ["insert", "^{\\circ}", { mode: "math" }], label: "deg" });
