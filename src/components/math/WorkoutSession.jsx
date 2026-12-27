@@ -35,6 +35,9 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
   const [summary, setSummary] = useState(null);
   const [singleInputAnswer, setSingleInputAnswer] = useState("");
   const [focusedOptionIndex, setFocusedOptionIndex] = useState(-1);
+  const [isQuestionCompact, setIsQuestionCompact] = useState(false);
+  const [isQuestionCollapsed, setIsQuestionCollapsed] = useState(false);
+  const questionSentinelRef = React.useRef(null);
   const handleAnswerRef = React.useRef(null);
 
   const isP1 = level === "Primary 1";
@@ -649,15 +652,37 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
     );
   }
 
+  useEffect(() => {
+    setIsQuestionCompact(false);
+    setIsQuestionCollapsed(false);
+  }, [currentIndex]);
+
+  useEffect(() => {
+    const sentinel = questionSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
+          setIsQuestionCompact(true);
+        } else if (entry.isIntersecting) {
+          setIsQuestionCompact(false);
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [currentIndex, normalizedQuestion]);
+
   return (
-    <div className="max-w-5xl mx-auto p-8 space-y-8">
+    <div className="max-w-5xl mx-auto p-3 sm:p-8 space-y-4 sm:space-y-8">
       {/* Session Title Header */}
       <div className="flex flex-col mb-2 relative">
         <div className="absolute right-0 top-0 text-[10px] font-mono text-slate-300 dark:text-slate-600 select-all" title="Question ID">{normalizedQuestion.id}</div>
         <span className="text-[10px] font-black text-blue-500 uppercase tracking-[0.3em] block">
           Syllabus_Mode // {title.toUpperCase().replace(/\s/g, '_')}
         </span>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter">{title}</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tighter">{title}</h1>
       </div>
 
       <div className="flex justify-between items-center">
@@ -674,39 +699,77 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
           initial={{ x: 20, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -20, opacity: 0 }}
-          className="bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-[3rem] p-12 space-y-8 shadow-xl"
+          className="bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-3xl sm:rounded-[3rem] p-4 sm:p-12 space-y-5 sm:space-y-8 shadow-xl"
         >
-          <h3 className="text-3xl font-black text-slate-900 dark:text-white whitespace-pre-line"><FractionText text={normalizedQuestion.question} /></h3>
-          {normalizedQuestion.inputRequirement?.inputType === 'MULTI_STEP_INPUT' && (
-            <p className="text-slate-500 dark:text-slate-400 font-bold text-lg">✏️ Write your working and final answer below.</p>
-          )}
+          <div ref={questionSentinelRef} className="h-0 w-full" aria-hidden="true" />
 
-          {/* 
-            DEBUG LOG: Keep this active if issues persist. 
-            Note: hideVisual: true in logs means the box is hidden by default. 
-          */}
+          {/* Sticky Scrollable Question & Visual Pane on Mobile */}
+          <div
+            className={`md:static md:max-h-none md:overflow-visible md:p-0 md:bg-transparent md:border-0 md:shadow-none md:rounded-none transition-all ${
+              isQuestionCollapsed
+                ? 'sticky top-2 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-2 shadow-md'
+                : isQuestionCompact
+                  ? 'sticky top-2 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl p-3 shadow-lg max-h-[38vh] overflow-y-auto overscroll-contain'
+                  : ''
+            }`}
+          >
+            {(isQuestionCompact || isQuestionCollapsed) && (
+              <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 md:hidden">
+                <span className="text-[11px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                  {isQuestionCollapsed ? 'Question Hidden' : 'Question (Scrollable)'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsQuestionCollapsed(prev => !prev)}
+                  className="px-2.5 py-1 rounded-full text-xs font-black bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-slate-700 active:scale-95"
+                >
+                  {isQuestionCollapsed ? '▼ Show Question' : '▲ Minimize'}
+                </button>
+              </div>
+            )}
 
-          {/* Robust Visual Engine - Guarded by Attempt count unless Essential */}
-          {!isInteractiveBar && (attempts > 0 || isEssential) && currentVisual && currentVisual !== "NONE" && hasVisualContent && (
-            <div className="mt-8 p-8 bg-white border-4 border-slate-900 rounded-[2rem] shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] animate-in fade-in zoom-in-95 duration-500">
-              
-              <VisualRenderer 
-                type={currentVisual} 
-                data={normalizedQuestion?.visualEngine?.componentData || {}}
-                modelData={normalizedQuestion.modelData} // Pass the full modelData
-                visualProps={visualProps}
-                toolState={toolState}
-                setIsToolOpen={setIsToolOpen}
-                questionId={normalizedQuestion.id}
-                difficulty={normalizedQuestion.difficulty}
-                topic={normalizedQuestion.topic}
-                attempts={attempts}
-                onSubmitGrid={handleAnswer}
-                disabled={feedback === 'correct'}
-                hideCardStyles={true}
-              />
+            {isQuestionCollapsed && (
+              <p className="md:hidden text-sm font-bold text-slate-700 dark:text-slate-300 truncate">
+                {normalizedQuestion.question}
+              </p>
+            )}
+
+            <div className={isQuestionCollapsed ? 'hidden md:block space-y-4 sm:space-y-6' : 'space-y-4 sm:space-y-6'}>
+              <h3 className={`${isQuestionCompact ? 'text-base sm:text-3xl' : 'text-xl sm:text-3xl'} font-black text-slate-900 dark:text-white whitespace-pre-line transition-all`}>
+                <FractionText text={normalizedQuestion.question} />
+              </h3>
+              {normalizedQuestion.inputRequirement?.inputType === 'MULTI_STEP_INPUT' && !isQuestionCompact && (
+                <p className="text-slate-500 dark:text-slate-400 font-bold text-sm sm:text-lg">✏️ Write your working and final answer below.</p>
+              )}
+
+              {/* 
+                DEBUG LOG: Keep this active if issues persist. 
+                Note: hideVisual: true in logs means the box is hidden by default. 
+              */}
+
+              {/* Robust Visual Engine - Guarded by Attempt count unless Essential */}
+              {!isInteractiveBar && (attempts > 0 || isEssential) && currentVisual && currentVisual !== "NONE" && hasVisualContent && (
+                <div className={`${isQuestionCompact ? 'mt-3 p-3' : 'mt-4 sm:mt-8 p-3 sm:p-8'} bg-white border-4 border-slate-900 rounded-2xl sm:rounded-[2rem] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] sm:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] animate-in fade-in zoom-in-95 duration-500`}>
+                  
+                  <VisualRenderer 
+                    type={currentVisual} 
+                    data={normalizedQuestion?.visualEngine?.componentData || {}}
+                    modelData={normalizedQuestion.modelData} // Pass the full modelData
+                    visualProps={visualProps}
+                    toolState={toolState}
+                    setIsToolOpen={setIsToolOpen}
+                    questionId={normalizedQuestion.id}
+                    difficulty={normalizedQuestion.difficulty}
+                    topic={normalizedQuestion.topic}
+                    attempts={attempts}
+                    onSubmitGrid={handleAnswer}
+                    disabled={feedback === 'correct'}
+                    hideCardStyles={true}
+                  />
+                </div>
+              )}
             </div>
-          )}
+          </div>
 
           {feedback && feedback !== 'solution_revealed' && (
             <div className={`p-6 rounded-2xl text-center font-black text-white ${feedback === 'correct' ? 'bg-green-500' : 'bg-rose-500'}`}>
