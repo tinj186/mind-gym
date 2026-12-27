@@ -143,7 +143,7 @@ export default function ReviewCard({
                 const isNumericIndex = !isNaN(k) && !isNaN(parseFloat(k));
                 return !isNumericIndex && !['type', 'items', 'groups', 'visualitems', 'hidevisual', 'modelvisualizer', 'modeldrawing'].includes(k.toLowerCase());
               }).map(([key, val]) => (
-                <div key={key} className="p-3 bg-slate-50/50 rounded-xl border border-slate-100">
+                <div key={key} className="p-3 bg-slate-50/50 dark:bg-slate-800/70 rounded-xl border border-slate-100 dark:border-slate-700">
                   <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
                     {MAP_KEY(key)}
                   </p>
@@ -178,13 +178,13 @@ export default function ReviewCard({
                   {q.stats?.variantDescription || (q.heuristic && q.heuristic !== q.topic && q.heuristic !== q.subtopic ? q.heuristic.replace(/_/g, ' ') : 'Standard Logic')}
                 </span>
               </div>
-              <div className="p-4 bg-amber-50/50 rounded-2xl border border-amber-100 flex flex-col gap-1">
+              <div className="p-4 bg-amber-50/50 dark:bg-amber-950/30 rounded-2xl border border-amber-100 dark:border-amber-900/50 flex flex-col gap-1">
                 <span className="text-[9px] font-black text-amber-500 uppercase tracking-widest">Global Attempts</span>
-                <span className="text-sm font-black text-slate-800">{q.stats.attemptsCount} Reps</span>
+                <span className="text-sm font-black text-slate-800 dark:text-slate-100">{q.stats.attemptsCount} Reps</span>
               </div>
-              <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 flex flex-col gap-1">
+              <div className="p-4 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-100 dark:border-emerald-900/50 flex flex-col gap-1">
                 <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Success Rate</span>
-                <span className="text-sm font-black text-slate-800">{q.stats.successRate}% First-Try</span>
+                <span className="text-sm font-black text-slate-800 dark:text-slate-100">{q.stats.successRate}% First-Try</span>
               </div>
             </div>
           )}

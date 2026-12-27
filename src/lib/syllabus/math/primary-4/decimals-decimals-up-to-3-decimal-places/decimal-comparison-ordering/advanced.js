@@ -87,48 +87,101 @@ export const advancedLogic = (
       }
     }
   } else if (variant === 'advanced_double_inequality_digit') {
-    const w = getRandomInt(2, 7);
-    const t = getRandomInt(2, 6);
-    const hMin = getRandomInt(6, 7); // valid digits: hMin, hMin+1 (or up to 9)
-    const valid1 = hMin;
-    const valid2 = hMin + 1;
-    const lowBound = `${w}.${t}${hMin}2`;
-    const highBound = `${w}.${t}${valid2}8`;
-    const maskedMid = `${w}.${t}?5`;
-    const dec1 = `${w}.${t}${valid1}5`;
-    const dec2 = `${w}.${t}${valid2}5`;
-    const diffStr = fmtDec(Number(dec2) - Number(dec1), 3);
+    const w = getRandomInt(2, 8);
+    const placeMode = ['tenths', 'hundredths', 'thousandths'][getRandomInt(0, 2)];
+    const validCount = getRandomInt(3, 5);
+    const dStart = getRandomInt(1, 9 - validCount);
+    const dEnd = dStart + validCount - 1;
+    const validDigits = Array.from({ length: validCount }, (_, i) => dStart + i);
+
+    let lowBound, highBound, maskedMid, smallestValidDec, largestValidDec;
+    if (placeMode === 'tenths') {
+      const h = getRandomInt(2, 7);
+      const th = getRandomInt(1, 6);
+      // e.g., 4.21 < 4.?5 < 4.58 -> valid: 2, 3, 4, 5
+      lowBound = `${w}.${dStart}${h - 1}`;
+      highBound = `${w}.${dEnd}${h + 2}`;
+      maskedMid = `${w}.?${h}${th}`;
+      smallestValidDec = `${w}.${dStart}${h}${th}`;
+      largestValidDec = `${w}.${dEnd}${h}${th}`;
+    } else if (placeMode === 'hundredths') {
+      const t = getRandomInt(1, 8);
+      const th = getRandomInt(3, 6);
+      // e.g., 3.421 < 3.4?5 < 3.458 -> valid: 2, 3, 4, 5
+      lowBound = `${w}.${t}${dStart}${th - 2}`;
+      highBound = `${w}.${t}${dEnd}${th + 2}`;
+      maskedMid = `${w}.${t}?${th}`;
+      smallestValidDec = `${w}.${t}${dStart}${th}`;
+      largestValidDec = `${w}.${t}${dEnd}${th}`;
+    } else {
+      const t = getRandomInt(1, 8);
+      const h = getRandomInt(1, 8);
+      // e.g., 3.421 < 3.42? < 3.426 -> valid: 2, 3, 4, 5
+      const lowD = dStart - 1;
+      const highD = dEnd + 1;
+      lowBound = `${w}.${t}${h}${lowD}`;
+      highBound = `${w}.${t}${h}${highD}`;
+      maskedMid = `${w}.${t}${h}?`;
+      smallestValidDec = `${w}.${t}${h}${dStart}`;
+      largestValidDec = `${w}.${t}${h}${dEnd}`;
+    }
+
+    const diffStr = fmtDec(Number(largestValidDec) - Number(smallestValidDec), 3);
+    const digitSum = validDigits.reduce((a, b) => a + b, 0);
+    const validListStr = validDigits.join(', ');
 
     if (isStructure) {
-      answer = diffStr;
-      acceptedAnswers = [diffStr];
-      askText = `STORY: Character: ${names[0]}, Setting: ${setting}, Context item: ${item}. Double inequality: ${lowBound} < ${maskedMid} < ${highBound}. Invent a creative story where ${names[0]} finds all valid digits for "?" in the hundredths place and calculates the difference between the largest and smallest valid decimals formed. Final question: What is the difference between the largest and smallest valid decimals?`;
-      solutionSteps = `Step 1: Since ${w}.${t}?5 must lie strictly between ${lowBound} and ${highBound}, "?" can be ${valid1} or ${valid2}.\\nStep 2: Difference = ${dec2} - ${dec1} = ${diffStr}.`;
-      hint = `Check the hundredths and thousandths digits at both bounds.`;
+      const askDigitSum = getRandomInt(0, 1) === 1;
+      if (askDigitSum) {
+        answer = String(digitSum);
+        acceptedAnswers = [answer];
+        const sumExpr = validDigits.join(' + ');
+        askText = `STORY: Character: ${names[0]}, Setting: ${setting}, Context item: ${item}. Double inequality: ${lowBound} < ${maskedMid} < ${highBound}. Invent a creative story where ${names[0]} deduces all possible digits for "?" and finds the sum of those valid digits. CRITICAL: You MUST end questionText with this exact final question sentence: "What is the sum of all possible digits for '?'?"`;
+        solutionSteps = `Step 1: Valid digits for "?" in the ${placeMode} place: ${validListStr}.\\nStep 2: Sum of digits = ${sumExpr} = ${digitSum}.`;
+        hint = `Check which digits in the ${placeMode} place keep ${maskedMid} strictly between ${lowBound} and ${highBound}.`;
 
-      inputRequirementObj = {
-        inputType: 'MULTI_STEP_INPUT',
-        steps: [
-          { label: 'List all possible digits for the hundredths place (separated by a comma):', expectedAnswer: `${valid1}, ${valid2}`, acceptedAnswers: listVariants([String(valid1), String(valid2)]) },
-          { label: 'Write the equation to find the difference between the largest and smallest valid decimals:', expectedAnswer: `${dec2} - ${dec1} = ${diffStr}`, acceptedAnswers: makeDecimalSubEq(dec2, dec1, diffStr) },
-          { label: 'Final Answer:', expectedAnswer: diffStr, acceptedAnswers: [diffStr] }
-        ]
-      };
+        inputRequirementObj = {
+          inputType: 'MULTI_STEP_INPUT',
+          steps: [
+            { label: 'List all possible digits for the unknown place (separated by commas):', expectedAnswer: validListStr, acceptedAnswers: listVariants(validDigits.map(String)) },
+            { label: 'Write the equation to find the sum of all possible digits:', expectedAnswer: `${sumExpr} = ${digitSum}`, acceptedAnswers: [`${sumExpr} = ${digitSum}`, `${validDigits.join('+')}=${digitSum}`, String(digitSum)] },
+            { label: 'Final Answer:', expectedAnswer: answer, acceptedAnswers: acceptedAnswers }
+          ]
+        };
+      } else {
+        answer = diffStr;
+        acceptedAnswers = [diffStr];
+        askText = `STORY: Character: ${names[0]}, Setting: ${setting}, Context item: ${item}. Double inequality: ${lowBound} < ${maskedMid} < ${highBound}. Invent a creative story where ${names[0]} finds all valid digits for "?" and calculates the difference between the largest and smallest valid decimals formed. CRITICAL: You MUST end questionText with this exact final question sentence: "What is the difference between the largest and smallest valid decimals?"`;
+        solutionSteps = `Step 1: Valid digits for "?" in the ${placeMode} place: ${validListStr}.\\nStep 2: Largest = ${largestValidDec}, Smallest = ${smallestValidDec}.\\nStep 3: Difference = ${largestValidDec} - ${smallestValidDec} = ${diffStr}.`;
+        hint = `Find the smallest and largest valid digits for the ${placeMode} place first, then subtract.`;
+
+        inputRequirementObj = {
+          inputType: 'MULTI_STEP_INPUT',
+          steps: [
+            { label: 'List all possible digits for the unknown place (separated by commas):', expectedAnswer: validListStr, acceptedAnswers: listVariants(validDigits.map(String)) },
+            { label: 'Write the equation to find the difference between the largest and smallest valid decimals:', expectedAnswer: `${largestValidDec} - ${smallestValidDec} = ${diffStr}`, acceptedAnswers: makeDecimalSubEq(largestValidDec, smallestValidDec, diffStr) },
+            { label: 'Final Answer:', expectedAnswer: diffStr, acceptedAnswers: [diffStr] }
+          ]
+        };
+      }
     } else {
-      answer = `${valid1}, ${valid2}`;
-      acceptedAnswers = listVariants([String(valid1), String(valid2)]);
+      answer = validListStr;
+      acceptedAnswers = listVariants(validDigits.map(String));
       askText = `Find all possible digits for "?" such that ${lowBound} < ${maskedMid} < ${highBound}.`;
-      solutionSteps = `Step 1: Test ${valid1}: ${lowBound} < ${dec1} < ${highBound} (true).\\nStep 2: Test ${valid2}: ${lowBound} < ${dec2} < ${highBound} (true).`;
-      hint = `Compare the thousandths digit 5 against the lower and upper bounds.`;
+      solutionSteps = `Step 1: Check the ${placeMode} place against ${lowBound} and ${highBound}.\\nStep 2: Valid digits for "?" are ${validListStr}.`;
+      hint = `Test the boundary digits in the ${placeMode} place carefully.`;
       visualEngineObj = {
         componentToRender: 'DECIMAL_PLACE_VALUE_ALIGNER',
-        componentData: { decimals: [lowBound, dec1, highBound], highlightColumn: 'hundredths', padZeros: false, hiddenCells: [[1, 'hundredths']] }
+        componentData: { decimals: [lowBound, smallestValidDec, highBound], highlightColumn: placeMode, padZeros: false, hiddenCells: [[1, placeMode]] }
       };
       if (isMCQ) {
+        const missingFirst = validDigits.slice(1).join(', ');
+        const extraLow = [Math.max(0, dStart - 1), ...validDigits].join(', ');
+        const extraHigh = [...validDigits, Math.min(9, dEnd + 1)].join(', ');
         mcqData = buildFourUniqueOptions(answer, [
-          { value: `${valid1}`, defect: 'MISSED_SECOND_VALID_DIGIT' },
-          { value: `${valid1 - 1}, ${valid1}, ${valid2}`, defect: 'LOWER_BOUND_ERROR' },
-          { value: `${valid1}, ${valid2}, ${Math.min(9, valid2 + 1)}`, defect: 'UPPER_BOUND_ERROR' }
+          { value: missingFirst, defect: 'LOWER_BOUND_ERROR' },
+          { value: extraLow, defect: 'LOWER_BOUND_ERROR' },
+          { value: extraHigh, defect: 'UPPER_BOUND_ERROR' }
         ]);
       }
     }
@@ -162,24 +215,12 @@ export const advancedLogic = (
       solutionSteps = `Step 1: ${compoundStr} = ${compoundDec} kg, ${pickedFrac.str} = ${pickedFrac.dec} kg.\\nStep 2: Ordered from smallest to greatest: ${answer}.`;
       hint = `1 kg = 1000 g, and convert the fraction to a decimal out of 100.`;
 
-      const steps = [
-        { label: 'Convert the compound and fractional measurements to decimals in kg (separated by a comma):', expectedAnswer: `${compoundDec}, ${pickedFrac.dec}`, acceptedAnswers: listVariants([compoundDec, pickedFrac.dec]) },
-        { label: 'Order all four measurements in kg from smallest to greatest (as decimals):', expectedAnswer: answer, acceptedAnswers: acceptedAnswers }
-      ];
       inputRequirementObj = {
-        inputType: 'INTERACTIVE_BAR_BUILDER',
-        barBuilderConfig: {
-          problemType: 'COMPARISON_UNIT_ORDERING',
-          correctModelType: 'COMPARISON',
-          modelOptions: ALL_MODEL_OPTIONS,
-          entities: [
-            { id: 'A', name: 'Compound', value: compoundDec, displayValue: compoundStr, relation: 'BASE' },
-            { id: 'B', name: 'Mixed Frac', value: pickedFrac.dec, displayValue: pickedFrac.str, relativeTo: 'Compound', relation: 'FEWER' }
-          ],
-          target: { type: 'ORDER', label: 'Order (kg)' },
-          steps
-        },
-        steps
+        inputType: 'MULTI_STEP_INPUT',
+        steps: [
+          { label: 'Convert the compound and fractional measurements to decimals in kg (separated by a comma):', expectedAnswer: `${compoundDec}, ${pickedFrac.dec}`, acceptedAnswers: listVariants([compoundDec, pickedFrac.dec]) },
+          { label: 'Order all four measurements in kg from smallest to greatest (as decimals):', expectedAnswer: answer, acceptedAnswers: acceptedAnswers }
+        ]
       };
     } else {
       const shuffledOrig = [...allFour].sort(() => Math.random() - 0.5).map(x => x.orig);
@@ -212,28 +253,14 @@ export const advancedLogic = (
 
       const maxAfter = Math.max(aEnd, bEnd);
       const minAfter = Math.min(aEnd, bEnd);
-      const steps = [
-        { label: "Write the equation to find Container A's new volume:", expectedAnswer: `${aStart} - ${transfer} = ${aEnd}`, acceptedAnswers: makeDecimalSubEq(aStart, transfer, aEnd) },
-        { label: "Write the equation to find Container B's new volume:", expectedAnswer: `${bStart} + ${transfer} = ${bEnd}`, acceptedAnswers: makeDecimalAddEq(bStart, transfer, bEnd) },
-        { label: 'Write the equation to find the new difference between the two containers:', expectedAnswer: `${maxAfter} - ${minAfter} = ${diffEnd}`, acceptedAnswers: makeDecimalSubEq(maxAfter, minAfter, diffEnd) }
-      ];
       inputRequirementObj = {
-        inputType: 'INTERACTIVE_BAR_BUILDER',
-        barBuilderConfig: {
-          problemType: 'BEFORE_AFTER_TRANSFER',
-          correctModelType: 'BEFORE_AFTER',
-          modelOptions: ALL_MODEL_OPTIONS,
-          entities: [
-            { id: 'A', name: 'Container A', initialValue: String(aStart), finalValue: '?' },
-            { id: 'B', name: 'Container B', initialValue: String(bStart), finalValue: '?' }
-          ],
-          transferAmount: String(transfer),
-          transferFrom: 'Container A',
-          transferTo: 'Container B',
-          target: { type: 'DIFFERENCE', label: 'New Difference (L)' },
-          steps
-        },
-        steps
+        inputType: 'MULTI_STEP_INPUT',
+        steps: [
+          { label: "Write the equation to find Container A's new volume:", expectedAnswer: `${aStart} - ${transfer} = ${aEnd}`, acceptedAnswers: makeDecimalSubEq(aStart, transfer, aEnd) },
+          { label: "Write the equation to find Container B's new volume:", expectedAnswer: `${bStart} + ${transfer} = ${bEnd}`, acceptedAnswers: makeDecimalAddEq(bStart, transfer, bEnd) },
+          { label: 'Write the equation to find the new difference between the two containers:', expectedAnswer: `${maxAfter} - ${minAfter} = ${diffEnd}`, acceptedAnswers: makeDecimalSubEq(maxAfter, minAfter, diffEnd) },
+          { label: 'Final Answer (L):', expectedAnswer: diffEnd, acceptedAnswers: acceptedAnswers }
+        ]
       };
     } else {
       askText = `Container A holds ${aStart} L and Container B holds ${bStart} L. If ${transfer} L is poured from A to B, what is the difference between their volumes now?`;
@@ -266,26 +293,14 @@ export const advancedLogic = (
       solutionSteps = `Step 1: P = ${qVal} + ${pOff} = ${pVal}.\\nStep 2: R = ${qVal} + ${halfOff} = ${rVal}.\\nStep 3: S = ${qVal} - ${sOff} = ${sVal}.\\nStep 4: Order greatest to smallest: P, R, Q, S.`;
       hint = `Find P, R, and S from Q = ${qVal}, then rank them from greatest to smallest.`;
 
-      const steps = [
-        { label: 'Write the equation to find P:', expectedAnswer: `${qVal} + ${pOff} = ${pVal}`, acceptedAnswers: makeDecimalAddEq(qVal, pOff, pVal) },
-        { label: 'Write the equation to find R (halfway between P and Q):', expectedAnswer: `${qVal} + ${halfOff} = ${rVal}`, acceptedAnswers: makeDecimalAddEq(qVal, halfOff, rVal) },
-        { label: 'Write the equation to find S:', expectedAnswer: `${qVal} - ${sOff} = ${sVal}`, acceptedAnswers: makeDecimalSubEq(qVal, sOff, sVal) },
-        { label: 'Order P, Q, R, and S from greatest to smallest:', expectedAnswer: orderStr, acceptedAnswers: acceptedAnswers }
-      ];
       inputRequirementObj = {
-        inputType: 'INTERACTIVE_BAR_BUILDER',
-        barBuilderConfig: {
-          problemType: 'COMPARISON_DEDUCTIVE_RANKING',
-          correctModelType: 'COMPARISON',
-          modelOptions: ALL_MODEL_OPTIONS,
-          entities: [
-            { id: 'Q', name: 'Q', value: String(qVal), displayValue: String(qVal), relation: 'BASE' },
-            { id: 'P', name: 'P', value: '?', displayValue: '?', relativeTo: 'Q', relation: 'MORE', difference: String(pOff) }
-          ],
-          target: { type: 'ORDER', label: 'Greatest to Smallest' },
-          steps
-        },
-        steps
+        inputType: 'MULTI_STEP_INPUT',
+        steps: [
+          { label: 'Write the equation to find P:', expectedAnswer: `${qVal} + ${pOff} = ${pVal}`, acceptedAnswers: makeDecimalAddEq(qVal, pOff, pVal) },
+          { label: 'Write the equation to find R (halfway between P and Q):', expectedAnswer: `${qVal} + ${halfOff} = ${rVal}`, acceptedAnswers: makeDecimalAddEq(qVal, halfOff, rVal) },
+          { label: 'Write the equation to find S:', expectedAnswer: `${qVal} - ${sOff} = ${sVal}`, acceptedAnswers: makeDecimalSubEq(qVal, sOff, sVal) },
+          { label: 'Order P, Q, R, and S from greatest to smallest:', expectedAnswer: orderStr, acceptedAnswers: acceptedAnswers }
+        ]
       };
     } else {
       askText = `Q = ${qVal}. P is ${pOff} more than Q. R is halfway between P and Q. S is ${sOff} less than Q. Order P, Q, R, and S from greatest to smallest.`;

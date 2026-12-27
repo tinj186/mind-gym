@@ -97,24 +97,27 @@ export const foundationLogic = function (
     const newDenom = denom * mult;
     const newNum = num * mult;
     
-    answer = `${newNum}/${newDenom}`;
+    answer = String(newDenom);
 
     if (isStructure) {
-      askText = `Write a word problem where ${context.name} consumes ${newNum} pieces of a ${selectedContextItem}. A friend consumes ${num}/${denom} of a ${selectedContextItem} of the exact same size. If they both consumed the exact same amount, ask what fraction of the ${selectedContextItem} ${context.name} consumed.`;
+      askText = `STORY: ${context.name} has a ${selectedContextItem} cut into equal pieces and eats ${newNum} pieces. A friend has an identical ${selectedContextItem} of the exact same size and eats ${num}/${denom} of it. If they both ate the exact same amount, how many equal pieces was ${context.name}'s ${selectedContextItem} cut into in total?`;
       
       inputRequirementStr = JSON.stringify({
         inputType: "MULTI_STEP_INPUT",
         steps: [
-          { label: "Step 1", expectedAnswer: `${newNum}/${num}=${mult}` },
-          { label: "Step 2", expectedAnswer: `${denom}x${mult}=${newDenom}` },
-          { label: "Equivalent fraction", expectedAnswer: `${newNum}/${newDenom}` }
+          { label: "Write the working equation to find how many times each part was split:", expectedAnswer: `${newNum} / ${num} = ${mult}`, acceptedAnswers: [`${newNum} ÷ ${num} = ${mult}`, `${mult}`] },
+          { label: "Write the working equation to find the total number of equal pieces:", expectedAnswer: `${denom} x ${mult} = ${newDenom}`, acceptedAnswers: [`${denom} * ${mult} = ${newDenom}`] },
+          { label: "Final Answer (missing denominator):", expectedAnswer: String(newDenom), acceptedAnswers: [String(newDenom), `${newNum}/${newDenom}`] }
         ]
       });
+    } else if (isMCQ) {
+      askText = `Find the missing denominator: ${num}/${denom} = ${newNum}/[ ]`;
     } else {
-      askText = getQText(
-      `Write a word problem where ${context.name} eats/uses ${newNum} pieces of a ${selectedContextItem}. A friend eats/uses ${num}/${denom} of a ${selectedContextItem} of the exact same size. If they both ate/used the exact same amount, ask what fraction of the ${selectedContextItem} ${context.name} ate/used.`,
-      `Find the equivalent fraction: ${num}/${denom} = ${newNum}/[ ].`
-    );
+      askText = `Find the missing denominator: ${num}/${denom} = ${newNum}/[ ]`;
+      inputRequirementStr = JSON.stringify({
+        inputType: "STANDARD_TEXT",
+        acceptedAnswers: [String(newDenom), `${newNum}/${newDenom}`]
+      });
     }
 
     hint = `Since the numerator was multiplied by ${mult}, multiply the denominator by ${mult} too.`;
@@ -124,32 +127,28 @@ export const foundationLogic = function (
       `The missing denominator is ${newDenom}.`
     ];
     
-      visualEngineStr = JSON.stringify({
-      componentToRender: "BAR_MODEL",
+    visualEngineStr = JSON.stringify({
+      componentToRender: "FRACTION_BAR_VISUALIZER",
       componentData: {
-        models: [
-          {
-            modelType: "PART_WHOLE",
-            parts: [{ value: "", segments: num, layoutSize: num }, { value: "", segments: denom - num, layoutSize: denom - num }],
-            whole: String(denom),
-            barLabel: "Friend",
-            isStatic: true
-          },
-          {
-            modelType: "PART_WHOLE",
-            parts: [{ value: "", segments: newNum, layoutSize: newNum }, { value: "", segments: newDenom - newNum, layoutSize: newDenom - newNum }],
-            whole: String(newDenom),
-            barLabel: context.name,
-            isStatic: true
-          }
-        ]
+        totalBars: 1,
+        partitionsPerBar: denom,
+        totalShadedBlocks: num,
+        layout: "horizontal",
+        shape: "rectangle",
+        color: "#3b82f6"
       }
     });
     
+    const mcqOpts = Array.from(new Set([String(newDenom), String(newDenom + mult), String(denom + newNum), String(Math.max(newNum + 1, newDenom - 1))])).slice(0, 4);
+    while (mcqOpts.length < 4) {
+      mcqOpts.push(String(newDenom + mcqOpts.length + 1));
+    }
+
     customConstraints += `
-    1. Provide exactly these 4 options in MCQ: "${newNum}/${newDenom}", "${newNum}/${newDenom + mult}", "${newNum}/${denom + newNum}", "${newNum}/${newDenom - 1}"
-    2. Set defectMap for incorrect options to "CONCEPTUAL_ERROR".
-    3. The questionText MUST explicitly contain the base fraction using the / symbol (e.g., ${num}/${denom}). Do not spell out the fraction entirely in words, and do not reduce it to a simple ratio problem.
+    ${isMCQ ? `1. Provide exactly these 4 options in MCQ: ${mcqOpts.map(o => `"${o}"`).join(', ')}
+    2. Set defectMap for incorrect options to "CONCEPTUAL_ERROR".` : ''}
+    ${!isStructure ? `CRITICAL: Use the EXACT questionText "${askText}" WITHOUT adding any story, names, or extra sentences. NEVER reveal "${newDenom}" in questionText.` : `CRITICAL: Rewrite the STORY naturally without ever mentioning the number ${newDenom}, and keep the final question sentence as provided. DO NOT include "STORY:" prefix.`}
+    Include "acceptedAnswers": ${JSON.stringify([String(newDenom), `${newNum}/${newDenom}`])} in content.
     `;
   }
   else if (activeVariant === 'foundation_times_2_rule') {
@@ -293,7 +292,9 @@ export const foundationLogic = function (
     throw new Error("Variant logic not implemented: " + activeVariant);
   }
 
-  const questionStemConstraint = `- The questionText must be generated based on this prompt: "${askText}". Ensure the story uses proper English sentences, is creative, and makes mathematical sense.`;
+  const questionStemConstraint = isShort
+    ? `- For questionText, use the EXACT prompt provided without adding a story: "${askText}".`
+    : `- The questionText must be generated based on this prompt: "${askText}". Ensure the story uses proper English sentences, is creative, and makes mathematical sense.`;
 
   const aiPrompt = `
 CRITICAL INSTRUCTION: You MUST use the EXACT strings provided below for hint, finalAnswer, and solutionSteps. DO NOT rephrase them!

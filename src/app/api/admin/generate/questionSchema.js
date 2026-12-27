@@ -72,6 +72,7 @@ export const UniversalQuestionSchema = z.object({
       'LONG_DIVISION_GRID',
       'DIAGRAM_RENDERER',
       'FRACTION_EQUIVALENCE',
+      'DECIMAL_TO_FRACTION_BRIDGE',
       'HTML_CONTENT',
       'STATIC_IMAGE',
       'VOLUME_BEAKER',

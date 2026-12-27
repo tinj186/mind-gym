@@ -166,35 +166,54 @@ export function advancedLogic(activeVariant, difficulty, type, isMCQ, isShort, i
     const step = Math.random() > 0.5 ? 11 : 12;
     const start = Math.floor(Math.random() * 30) + 10;
     const sequence = [start, start + step, start + 2 * step, start + 3 * step, start + 4 * step];
-    const answer = String(sequence[2]); // Missing middle
+    const missingIdx = Math.floor(Math.random() * 5); // 0 to 4 (at least 3 consecutive or adjacent terms remain visible)
+    const answerVal = sequence[missingIdx];
+    const answer = String(answerVal);
+    const displaySeq = sequence.map((val, idx) => (idx === missingIdx ? "?" : String(val)));
+
+    const stepCalc = missingIdx === 0
+      ? `2. To find the missing starting number, subtract ${step} from ${sequence[1]}.\\n3. ${sequence[1]} - ${step} = ${answer}.`
+      : `2. To find the missing number, add ${step} to ${sequence[missingIdx - 1]}.\\n3. ${sequence[missingIdx - 1]} + ${step} = ${answer}.`;
+    const solutionStepsStr = `1. The numbers increase by ${step} every time.\\n${stepCalc}`;
 
     let defectMap = null;
     let options = null;
+    const conceptualWrong = missingIdx === 0 ? sequence[1] - 10 : sequence[missingIdx - 1] + 10;
     if (isMCQ) {
-      options = [answer, String(sequence[2] + 1), String(sequence[2] - 1), String(sequence[1] + 10)].sort(() => Math.random() - 0.5);
+      const optSet = new Set([answer, String(answerVal + 1), String(answerVal - 1), String(conceptualWrong)]);
+      let fallback = answerVal + 2;
+      while (optSet.size < 4) {
+        optSet.add(String(fallback++));
+      }
+      options = Array.from(optSet).sort(() => Math.random() - 0.5);
       defectMap = {
-        [String(sequence[1] + 10)]: "CONCEPTUAL_ERROR"
+        [String(conceptualWrong)]: "CONCEPTUAL_ERROR"
       };
       options.forEach(opt => { if (opt !== answer && !defectMap[opt]) defectMap[opt] = "CARELESS_CALCULATION"; });
     }
 
     return {
-      aiPrompt: `STRICT VARIANT MANDATE: You are generating a specific logic variant. DO NOT rewrite "questionText" into a story. Keep the exact questionText provided. DO NOT change the "visualEngine" component or "solutionSteps". Return exactly the provided JSON structure, modifying ONLY the hint to match the Hint Protocol. ${formatInstructions}
-      
+      aiPrompt: `CRITICAL INSTRUCTIONS:
+- Use the EXACT "questionText" provided below: "What number is missing in this pattern?". Do NOT add a story, names, or items.
+- Use the EXACT "finalAnswer" provided below: "${answer}". Do NOT recalculate or change it.
+- Use the EXACT "solutionSteps" and "visualEngine" provided below.
+- Only customize "hint" to follow the Hint Protocol (without revealing the answer).
+${formatInstructions}
+
       OUTPUT FORMAT (Return ONLY valid JSON matching this schema exactly):
       {
         "meta": { "level": "${level}", "topic": "${topic}", "type": "${zodType}", "difficulty": "${zodDiff}" },
         "content": {
           "questionText": "What number is missing in this pattern?",
           "options": ${isMCQ ? JSON.stringify(options) : 'null'},
-          "defectMap": ${defectMap ? JSON.stringify(defectMap) : (typeof answer === 'string' && !isNaN(parseInt(answer)) ? JSON.stringify({ [String(parseInt(answer) + 1)]: "CARELESS_CALCULATION", [String(parseInt(answer) - 1)]: "CARELESS_CALCULATION", [String(parseInt(answer) + 10)]: "CARELESS_CALCULATION", [typeof wrongOpAnswer !== 'undefined' ? wrongOpAnswer : '9999']: "CONFUSED_OPERATION" }) : 'null')},
-          "hint": "Check the difference between the first two numbers.",
+          "defectMap": ${defectMap ? JSON.stringify(defectMap) : JSON.stringify({ [String(answerVal + 1)]: "CARELESS_CALCULATION", [String(answerVal - 1)]: "CARELESS_CALCULATION", [String(conceptualWrong)]: "CONCEPTUAL_ERROR", "9999": "CONFUSED_OPERATION" })},
+          "hint": "Check the difference between two neighbouring numbers in the pattern.",
           "finalAnswer": "${answer}",
-          "solutionSteps": "1. The numbers increase by ${step} every time.\\n2. To find the missing number, add ${step} to ${sequence[1]}.\\n3. ${sequence[1]} + ${step} = ${answer}."
+          "solutionSteps": "${solutionStepsStr}"
         },
         "visualEngine": {
           "componentToRender": "NUMBER_PATTERN",
-          "componentData": { "rule": "+${step}", "sequence": [String(sequence[0]), String(sequence[1]), "?", String(sequence[3]), String(sequence[4])] }
+          "componentData": { "rule": "+${step}", "sequence": ${JSON.stringify(displaySeq)} }
         },
         "inputRequirement": { "inputType": "${inputType}" }
       }`,

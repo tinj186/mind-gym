@@ -143,7 +143,7 @@ export const standardLogic = (activeVariant, isMCQ, isShort, isStructure, getQTe
     
     const repeats = coreLength > 4 ? 2 : 3;
     const pattern = generatePattern(core, repeats);
-    const gapIndex = getRandomInt(2, pattern.length - 1);
+    const gapIndex = getRandomInt(coreLength, pattern.length - 1);
     const nextShape = pattern[gapIndex];
     
     structureText = `Look at the pattern of shapes below. What is the missing shape in the pattern?`;
@@ -219,7 +219,7 @@ export const standardLogic = (activeVariant, isMCQ, isShort, isStructure, getQTe
     
     const repeats = coreLength > 4 ? 2 : 3;
     const pattern = generatePattern(core, repeats);
-    const gapIndex = getRandomInt(2, pattern.length - 1);
+    const gapIndex = getRandomInt(coreLength, pattern.length - 1);
     const nextShape = pattern[gapIndex];
     
     structureText = `Look at the pattern of shapes below. What is the missing shape in the pattern?`;
@@ -297,7 +297,7 @@ export const standardLogic = (activeVariant, isMCQ, isShort, isStructure, getQTe
     
     const repeats = coreLength > 4 ? 2 : 3;
     const pattern = generatePattern(core, repeats);
-    const gapIndex = getRandomInt(2, pattern.length - 1);
+    const gapIndex = getRandomInt(coreLength, pattern.length - 1);
     const nextShape = pattern[gapIndex];
     
     structureText = `Look at the pattern of shapes below. What is the missing shape in the pattern?`;
@@ -376,7 +376,7 @@ export const standardLogic = (activeVariant, isMCQ, isShort, isStructure, getQTe
     
     const repeats = coreLength > 4 ? 2 : 3;
     const pattern = generatePattern(core, repeats);
-    const gapIndex = getRandomInt(2, pattern.length - 1);
+    const gapIndex = getRandomInt(coreLength, pattern.length - 1);
     const nextShape = pattern[gapIndex];
     
     structureText = `Look at the pattern of shapes below. What is the missing shape in the pattern?`;
@@ -413,12 +413,14 @@ export const standardLogic = (activeVariant, isMCQ, isShort, isStructure, getQTe
     });
 
     if (isMCQ) {
-      mcqOptions = [
-        actualAnswer,
-        `${distinctSizes[0]} ${distinctColors[1] ? distinctColors[1].name : distinctColors[0].name} ${shape}`,
-        `${distinctSizes[1] || distinctSizes[0]} ${distinctColors[0].name} ${shape}`,
-        `${distinctSizes[1] || distinctSizes[0]} ${distinctColors[2] ? distinctColors[2].name : distinctColors[0].name} ${shape}`
-      ];
+      const allCombos = [];
+      for (const sz of SIZES) {
+        for (const col of distinctColors) {
+          allCombos.push(`${sz} ${col.name}`);
+        }
+      }
+      const distractors = allCombos.filter(c => c !== actualAnswer).sort(() => 0.5 - Math.random()).slice(0, 3);
+      mcqOptions = [actualAnswer, ...distractors];
     }
   } else if (activeVariant === 'standard_dual_attribute_size_orientation') {
     const shape = getRandomElement(ASYMMETRIC_SHAPES);
@@ -454,7 +456,7 @@ export const standardLogic = (activeVariant, isMCQ, isShort, isStructure, getQTe
     
     const repeats = coreLength > 4 ? 2 : 3;
     const pattern = generatePattern(core, repeats);
-    const gapIndex = getRandomInt(2, pattern.length - 1);
+    const gapIndex = getRandomInt(coreLength, pattern.length - 1);
     const nextShape = pattern[gapIndex];
     
     structureText = `Look at the pattern of shapes below. What is the missing shape in the pattern?`;

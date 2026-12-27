@@ -419,9 +419,9 @@ ${isMCQ ? `Generate EXACTLY 4 options:
     let sysSolutionSteps = `"""1. Perimeter = ${L} + ${W} + ${L} + ${W} = ${P} ${unit}.\\n2. Total cost = ${P} x ${cost} = $${totalCost}."""`;
 
     if (isShort) {
-      askText = `A rectangular ${item} is ${L} ${unit} by ${W} ${unit}. The material costs $${cost} per ${unit}. What is the total cost?`;
+      askText = `A rectangle is ${L} ${unit} by ${W} ${unit}. A border around it costs $${cost} per ${unit}. Find the total cost of the border.`;
     } else if (isMCQ) {
-      askText = `Rectangle: ${L} ${unit} by ${W} ${unit}. Cost: $${cost}/${unit}. Total cost?`;
+      askText = `Rectangle: ${L} ${unit} by ${W} ${unit}. Border cost: $${cost} per ${unit}. Total cost of the border?`;
     } else if (isStructure) {
       inputRequirementStr = JSON.stringify({
         inputType: "MULTI_STEP_INPUT",

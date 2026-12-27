@@ -376,31 +376,87 @@ export const advancedVariants = {
 
   advanced_split_schedule_total: (config, type, isMCQ, isShort, isStructure, zodType, zodDiff, level, topic, formatInstructions, context, getQText) => {
     const { name } = getRandomContext();
-    const timeCombos = [
-      { t1: "1 hour", t2: "30 minutes", ans: "1 hour and 30 minutes" },
-      { t1: "30 minutes", t2: "30 minutes", ans: "1 hour" },
-      { t1: "1 hour", t2: "1 hour", ans: "2 hours" },
-      { t1: "2 hours", t2: "30 minutes", ans: "2 hours and 30 minutes" },
-      { t1: "30 minutes", t2: "1 hour", ans: "1 hour and 30 minutes" }
+    const scenarios = [
+      {
+        mode: 'sum',
+        t1: "30 minutes", m1: 30,
+        t2: "1 hour and 30 minutes", m2: 90,
+        ans: "2 hours", totalMins: 120,
+        accepted: ["2 hours", "2 hr", "2 hrs", "120 minutes", "120 min"]
+      },
+      {
+        mode: 'sum',
+        t1: "1 hour and 30 minutes", m1: 90,
+        t2: "1 hour and 30 minutes", m2: 90,
+        ans: "3 hours", totalMins: 180,
+        accepted: ["3 hours", "3 hr", "3 hrs", "180 minutes", "180 min"]
+      },
+      {
+        mode: 'sum',
+        t1: "2 hours and 30 minutes", m1: 150,
+        t2: "30 minutes", m2: 30,
+        ans: "3 hours", totalMins: 180,
+        accepted: ["3 hours", "3 hr", "3 hrs", "180 minutes", "180 min"]
+      },
+      {
+        mode: 'missing',
+        totalStr: "2 hours", totalMins: 120,
+        t1: "1 hour and 30 minutes", m1: 90,
+        ans: "30 minutes", ansMins: 30,
+        accepted: ["30 minutes", "30 min", "half an hour"]
+      },
+      {
+        mode: 'missing',
+        totalStr: "3 hours", totalMins: 180,
+        t1: "1 hour and 30 minutes", m1: 90,
+        ans: "1 hour 30 minutes", ansMins: 90,
+        accepted: ["1 hour 30 minutes", "1 hour and 30 minutes", "90 minutes", "90 min"]
+      },
+      {
+        mode: 'missing',
+        totalStr: "2 hours and 30 minutes", totalMins: 150,
+        t1: "1 hour", m1: 60,
+        ans: "1 hour 30 minutes", ansMins: 90,
+        accepted: ["1 hour 30 minutes", "1 hour and 30 minutes", "90 minutes", "90 min"]
+      }
     ];
-    const combo = timeCombos[Math.floor(Math.random() * timeCombos.length)];
+    const combo = scenarios[Math.floor(Math.random() * scenarios.length)];
     const answer = combo.ans;
 
-    const activities = [
-      `${name} read a book for ${combo.t1} in the morning and ${combo.t2} at night. How much time did ${name} spend reading in total?`,
-      `${name} played the piano for ${combo.t1} in the morning and ${combo.t2} at night. How much time did ${name} spend practicing in total?`,
-      `${name} watched cartoons for ${combo.t1} in the afternoon and ${combo.t2} at night. How much time did ${name} spend watching cartoons in total?`
-    ];
-    const questionTextTemplate = getQText(activities[Math.floor(Math.random() * activities.length)], `Total time = ?`);
-    const storyInstruction = "STRICT: Output the EXACT questionText provided in the JSON template below. DO NOT add any story context, names, or words. Keep it exactly as provided. CRITICAL: DO NOT modify ANY field in the JSON template. 'visualEngine', 'componentData', 'solutionSteps', 'hint', 'finalAnswer', and all times/numbers MUST remain exactly as provided! IGNORE any examples in the logic variant description.";
+    const activityVerbs = ["read a book", "practiced the piano", "painted a picture", "built LEGO blocks"];
+    const verb = activityVerbs[Math.floor(Math.random() * activityVerbs.length)];
 
-    const allOptions = ["1 hour", "2 hours", "30 minutes", "2 hours and 30 minutes", "3 hours", "1 hour and 30 minutes"];
+    let structureQuestion, shortQuestion, hintText, solutionText, structureSteps;
+    if (combo.mode === 'sum') {
+      structureQuestion = `${name} ${verb} for ${combo.t1} in the morning and ${combo.t2} at night. How much time did ${name} spend altogether?`;
+      shortQuestion = `Total time: ${combo.t1} + ${combo.t2} = ?`;
+      hintText = `Remember that 30 minutes + 30 minutes makes 1 whole hour (60 minutes)!`;
+      solutionText = `1. Convert to minutes: ${combo.t1} = ${combo.m1} minutes, ${combo.t2} = ${combo.m2} minutes.\\n2. Add together: ${combo.m1} + ${combo.m2} = ${combo.totalMins} minutes.\\n3. Convert to hours: ${combo.totalMins} minutes = ${answer}.`;
+      structureSteps = [
+        { label: "Write the working equation to find the total time in minutes:", expectedAnswer: `${combo.m1} + ${combo.m2} = ${combo.totalMins}`, acceptedAnswers: [`${combo.m2} + ${combo.m1} = ${combo.totalMins}`] },
+        { label: "Final Answer (in hours and minutes):", expectedAnswer: answer, acceptedAnswers: combo.accepted }
+      ];
+    } else {
+      structureQuestion = `${name} ${verb} for a total of ${combo.totalStr} today. If ${name} spent ${combo.t1} in the morning, how long did ${name} spend at night?`;
+      shortQuestion = `Total: ${combo.totalStr}. Morning: ${combo.t1}. Night = ?`;
+      hintText = `Convert the total time into minutes (1 hour = 60 minutes), then subtract the morning time!`;
+      solutionText = `1. Convert to minutes: ${combo.totalStr} = ${combo.totalMins} minutes, ${combo.t1} = ${combo.m1} minutes.\\n2. Subtract: ${combo.totalMins} - ${combo.m1} = ${combo.ansMins} minutes.\\n3. Express in hours and minutes: ${answer}.`;
+      structureSteps = [
+        { label: "Write the working equation to find the remaining time in minutes:", expectedAnswer: `${combo.totalMins} - ${combo.m1} = ${combo.ansMins}`, acceptedAnswers: [] },
+        { label: "Final Answer (in hours and minutes):", expectedAnswer: answer, acceptedAnswers: combo.accepted }
+      ];
+    }
+
+    const questionTextTemplate = getQText(structureQuestion, shortQuestion);
+    const storyInstruction = "STRICT: Output the EXACT questionText provided in the JSON template below. DO NOT rewrite or shorten it. CRITICAL: DO NOT modify ANY field in the JSON template ('visualEngine', 'solutionSteps', 'hint', 'finalAnswer', 'acceptedAnswers', and all times/numbers MUST remain exactly as provided!).";
+
+    const allOptions = ["30 minutes", "1 hour", "1 hour 30 minutes", "2 hours", "2 hours 30 minutes", "3 hours"];
     let distractors = allOptions.filter(opt => opt !== answer).sort(() => Math.random() - 0.5).slice(0, 3);
     let options = getShuffledOptions(answer, distractors);
 
     let mcqOptions = 'null';
     let defectMapStr = 'null';
-    if (type === 'MCQ') {
+    if (isMCQ) {
       options = options.sort(() => Math.random() - 0.5);
       mcqOptions = JSON.stringify(options);
       let defectMapObj = {};
@@ -420,17 +476,18 @@ export const advancedVariants = {
           "questionText": ${JSON.stringify(questionTextTemplate)},
           "options": ${mcqOptions},
           "defectMap": ${defectMapStr},
-          "hint": ${JSON.stringify(getQText(`Add the hours together, and then add the minutes.`, `Add times together.`))},
+          "acceptedAnswers": ${JSON.stringify(combo.accepted)},
+          "hint": ${JSON.stringify(hintText)},
           "finalAnswer": "${answer}",
-          "solutionSteps": ${JSON.stringify(getQText(`Total time = Morning time + Night time. ${combo.t1} + ${combo.t2} = ${answer}.`, `Answer is ${answer}.`))}
+          "solutionSteps": ${JSON.stringify(solutionText)}
         },
         "visualEngine": {
           "componentToRender": "NONE",
           "componentData": {}
         },
-        "inputRequirement": { "inputType": "${isStructure ? 'MULTI_STEP_INPUT' : (type === 'MCQ' ? 'MCQ_BUTTONS' : 'STANDARD_TEXT')}"${isStructure ? ', "steps": "[AI: INJECT ARRAY OF { label: string, expectedAnswer: string } OBJECTS HERE BREAKING DOWN THE SOLUTION STEPS]"' : ''} }
+        "inputRequirement": ${isStructure ? JSON.stringify({ inputType: 'MULTI_STEP_INPUT', steps: structureSteps }) : JSON.stringify({ inputType: isMCQ ? 'MCQ_BUTTONS' : 'STANDARD_TEXT', acceptedAnswers: combo.accepted })}
       }`,
-      metadata: { difficulty: 'advanced', steps: 2, logic: "split_schedule_total", hideVisual: true }
+      metadata: { difficulty: 'advanced', steps: isStructure ? 2 : 1, logic: "split_schedule_total", hideVisual: true }
     };
   },
 

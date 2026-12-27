@@ -44,7 +44,15 @@ export const advancedLogic = function (
     askText = `Fill in the missing symbols in order to make the equation true: ${factor1} [?] ${factor2} [?] ${divisor} = ${fVal}`;
 
     if (isStructure) {
-      inputRequirementStr = `{\n    "inputType": "MULTI_STEP_INPUT",\n    "steps": [\n      { "label": "What symbol goes in the first box to get ${product}?", "expectedAnswer": "x" },\n      { "label": "What is ${factor1} x ${factor2}?", "expectedAnswer": "${product}" },\n      { "label": "What symbol goes in the second box so that ${product} [?] ${divisor} = ${fVal}?", "expectedAnswer": "÷" }\n    ]\n  }`;
+      inputRequirementStr = JSON.stringify({
+        inputType: "MULTI_STEP_INPUT",
+        steps: [
+          { label: "First missing symbol (+, -, x, or ÷):", expectedAnswer: "x", acceptedAnswers: ["*"] },
+          { label: "Write the working equation for the first two numbers:", expectedAnswer: `${factor1} x ${factor2} = ${product}`, acceptedAnswers: [`${factor1} * ${factor2} = ${product}`, `${product}`] },
+          { label: "Second missing symbol (+, -, x, or ÷):", expectedAnswer: "÷", acceptedAnswers: ["/"] },
+          { label: "Final Answer (both symbols separated by a comma):", expectedAnswer: "x, ÷", acceptedAnswers: ["x,÷", "*, /", "*,/"] }
+        ]
+      });
     }
 
     customConstraints = `

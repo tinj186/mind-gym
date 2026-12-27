@@ -163,8 +163,8 @@ export const advancedLogic = function (
       inputRequirementStr = JSON.stringify({
         inputType: "MULTI_STEP_INPUT",
         steps: [
-          { label: `Look for numbers that make a ten. Add ${num1} and ${num3} first: ${num1} + ${num3}`, expectedAnswer: `${num1 + num3}` },
-          { label: `Add the remaining number to the sum: ${num1 + num3} + ${num2}`, expectedAnswer: `${sum}` }
+          { label: "Write the working equation to add the two numbers that form a multiple of 10 first:", expectedAnswer: `${num1} + ${num3} = ${num1 + num3}` },
+          { label: "Write the working equation to add the remaining number to find the total:", expectedAnswer: `${num1 + num3} + ${num2} = ${sum}` }
         ]
       });
     }

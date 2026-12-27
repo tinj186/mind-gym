@@ -50,10 +50,10 @@ function GenerateButton({ row, onGenerate }) {
       
       {isOpen && (
         <div className="absolute top-full right-0 mt-1 bg-white border border-slate-200 shadow-xl rounded-lg p-1 z-50 flex flex-col gap-1 w-28 text-sm">
-          <button onClick={() => { setIsOpen(false); onGenerate(row, 5); }} className="px-3 py-1.5 hover:bg-slate-100 rounded-md text-left font-medium text-slate-700">Generate 5</button>
-          <button onClick={() => { setIsOpen(false); onGenerate(row, 10); }} className="px-3 py-1.5 hover:bg-slate-100 rounded-md text-left font-medium text-slate-700">Generate 10</button>
-          <button onClick={() => { setIsOpen(false); onGenerate(row, 15); }} className="px-3 py-1.5 hover:bg-slate-100 rounded-md text-left font-medium text-slate-700">Generate 15</button>
-          <button onClick={() => setIsOpen(false)} className="px-3 py-1.5 hover:bg-red-50 text-red-600 rounded-md text-left font-medium">Cancel</button>
+          <button onClick={() => { setIsOpen(false); onGenerate(row, 5); }} className="px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-left font-medium text-slate-700">Generate 5</button>
+          <button onClick={() => { setIsOpen(false); onGenerate(row, 10); }} className="px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-left font-medium text-slate-700">Generate 10</button>
+          <button onClick={() => { setIsOpen(false); onGenerate(row, 15); }} className="px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-left font-medium text-slate-700">Generate 15</button>
+          <button onClick={() => setIsOpen(false)} className="px-3 py-1.5 hover:bg-red-50 dark:hover:bg-red-950/50 text-red-600 rounded-md text-left font-medium">Cancel</button>
         </div>
       )}
     </div>
@@ -141,7 +141,7 @@ export default function QuestionTable({ data }) {
         </thead>
         <tbody className="bg-white divide-y divide-slate-200">
           {data.map((row, idx) => (
-            <tr key={idx} className={`hover:bg-slate-50 transition-colors ${row.needsGeneration ? 'bg-orange-50/50' : ''}`}>
+            <tr key={idx} className={`hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors ${row.needsGeneration ? 'bg-orange-50/50 dark:bg-amber-950/35' : ''}`}>
               <td className="w-[100px] px-4 py-4 whitespace-nowrap text-sm font-bold text-slate-900 truncate">{row.level}</td>
               <td className="w-[200px] px-4 py-4 whitespace-nowrap text-sm text-slate-700 truncate">{row.topic}</td>
               <td className="w-[200px] px-4 py-4 whitespace-nowrap text-sm text-slate-500 truncate">{row.subtopic || '-'}</td>

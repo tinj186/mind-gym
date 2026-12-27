@@ -180,7 +180,8 @@ export default function VisualRenderer({ type, ...props }) {
           case 'DIAGRAM_RENDERER': return <DiagramRenderer data={props.visualEngine?.componentData || props.data} />;
           case 'BAR_MODEL':
           case 'BAR_MODEL_COMPARISON': return <BarModelRenderer data={props.visualEngine?.componentData || props.data} toolState={props.toolState} />;
-          case 'FRACTION_EQUIVALENCE': return <FractionEquivalence data={props.visualEngine?.componentData || props.data} />;
+          case 'FRACTION_EQUIVALENCE':
+          case 'DECIMAL_TO_FRACTION_BRIDGE': return <FractionEquivalence data={props.visualEngine?.componentData || props.data} />;
           case 'FRACTION_DISPLAY':
           case 'FRACTION_PIZZA_VISUALIZER':
           case 'FRACTION_BAR_VISUALIZER': return <FractionDisplay data={props.visualEngine?.componentData || props.data} hideCardStyles={props.hideCardStyles} />;

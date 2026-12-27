@@ -117,7 +117,7 @@ export const BAR_GRAPH_THEMES = [
   },
   {
     id: "recycling_drive",
-    title: "Newspapers Collected Over 5 Days",
+    title: "Newspapers Collected Each Day",
     xAxisLabel: "Day",
     yAxisLabel: "Newspapers Collected",
     items: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5"],

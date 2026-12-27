@@ -145,7 +145,7 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
         toolKeys.push({ label: "<", command: ["insert", "<"] });
         toolKeys.push({ label: ">", command: ["insert", ">"] });
         toolKeys.push({ label: "(", command: ["insert", "("] });
-        toolKeys.push({ label: ")" }); // key not strictly needed if label matches
+        toolKeys.push({ label: ")", command: ["insert", ")"] });
       }
       if (gradeLevel >= 5) {
         toolKeys.push({ command: ["insert", "#?^{2}", { mode: "math" }], label: "x²" });
@@ -194,44 +194,48 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
 
       const rows = [];
       
-      // Chunk toolKeys into rows of 5
-      for (let i = 0; i < toolKeys.length; i += 5) {
-        rows.push(toolKeys.slice(i, i + 5));
+      // Chunk grade-specific toolKeys into rows of 6 to align with the 6-column grid below
+      for (let i = 0; i < toolKeys.length; i += 6) {
+        rows.push(toolKeys.slice(i, i + 6));
       }
 
-      // Compact 5x4 Numpad Grid
+      // 6x4 Clustered Layout:
+      // Cols 1-3: Numeric cluster (7-8-9, 4-5-6, 1-2-3, 0 . ,)
+      // Cols 4-5: Math operations cluster (+ -, × ÷, = :, ? space)
+      // Col 6:    Actions & currency (⌫, $, ¢, ⏎)
       rows.push([
-        { label: "7", command: ["insert", "7"] }, 
-        { label: "8", command: ["insert", "8"] }, 
+        { label: "7", command: ["insert", "7"] },
+        { label: "8", command: ["insert", "8"] },
         { label: "9", command: ["insert", "9"] },
-        { command: ["insert", "\\div", { mode: "math" }], label: "÷", class: "action font-black" },
+        { label: "+", command: ["insert", "+"], class: "action font-black" },
+        { label: "−", command: ["insert", "-"], class: "action font-black" },
         { label: "⌫", command: ["deleteBackward"], class: "action font-black text-rose-500 bg-rose-50" }
       ]);
 
       rows.push([
-        { label: "4", command: ["insert", "4"] }, 
-        { label: "5", command: ["insert", "5"] }, 
+        { label: "4", command: ["insert", "4"] },
+        { label: "5", command: ["insert", "5"] },
         { label: "6", command: ["insert", "6"] },
         { command: ["insert", "\\times", { mode: "math" }], label: "×", class: "action font-black" },
+        { command: ["insert", "\\div", { mode: "math" }], label: "÷", class: "action font-black" },
         { label: "$", command: ["insert", "\\$"], class: "action font-black text-emerald-600" }
       ]);
 
       rows.push([
-        { label: "1", command: ["insert", "1"] }, 
-        { label: "2", command: ["insert", "2"] }, 
+        { label: "1", command: ["insert", "1"] },
+        { label: "2", command: ["insert", "2"] },
         { label: "3", command: ["insert", "3"] },
-        { label: "−", command: ["insert", "-"], class: "action font-black" },
+        { label: "=", command: ["insert", "="], class: "action font-black text-blue-600" },
+        { label: ":", command: ["insert", ":"], class: "action font-black" },
         { label: "¢", command: ["insert", "¢"], class: "action font-black text-emerald-600" }
       ]);
 
       rows.push([
-        { label: "0", command: ["insert", "0"] }, 
+        { label: "0", command: ["insert", "0"] },
         { label: ".", command: ["insert", "."] },
-        { label: ":", command: ["insert", ":"] },
+        { label: ",", command: ["insert", ","] },
         { label: "?", command: ["insert", "?"] },
-        { label: "'", command: ["insert", "’"] },
-        { label: "=", command: ["insert", "="], class: "action font-black text-blue-600" },
-        { label: "+", command: ["insert", "+"], class: "action font-black" },
+        { label: "␣", command: ["insert", "~"], tooltip: "Space", class: "action font-black" },
         { label: "⏎", command: ["insert", "\\Omega"], class: "action font-black text-white bg-blue-600" }
       ]);
 

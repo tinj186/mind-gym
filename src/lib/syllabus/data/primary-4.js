@@ -358,7 +358,8 @@ export const primary4Syllabus = [
         "name": "Decimals to Fractions",
         "allowedTypes": [
           QUESTION_TYPES.SHORT_QUESTION.label,
-          QUESTION_TYPES.MCQ.label
+          QUESTION_TYPES.MCQ.label,
+          QUESTION_TYPES.STRUCTURED.label
         ],
         "blueprint": "Focus on decimals to fractions in accordance with Singapore MOE syllabus learning outcomes.",
         "visualType": "NONE",

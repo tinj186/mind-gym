@@ -331,34 +331,47 @@ export const standardVariants = {
 
   standard_baseline_error_check: (config, type, isMCQ, isShort, isStructure, zodType, zodDiff, level, topic, formatInstructions, context, getQText) => {
     const baseName = capitalize(getRandomLengthItems(1));
-    const lenA = Math.floor(Math.random() * 3) + 4; 
-    const offsetB = Math.floor(Math.random() * 2) + 2; 
-    const lenB = lenA - (Math.floor(Math.random() * 2) + 1); 
+    const lenA = Math.floor(Math.random() * 3) + 4; // 4 to 6
+    const diff = Math.floor(Math.random() * 2) + 1; // 1 or 2
+    const lenB = lenA - diff;
+    const offsetB = diff + Math.floor(Math.random() * 2) + 1; // Guarantees B ends further right than A
     const selectedUnit = units[Math.floor(Math.random() * units.length)];
     const componentData = { items: [{ label: `${baseName} A`, length: lenA }, { label: `${baseName} B`, length: lenB, startOffset: offsetB }], showFullRuler: true, unitIcon: selectedUnit.icon };
 
-    const answer = `No. They do not start at the same line, and ${baseName} B is actually shorter.`;
-    const questionTextTemplate = getQText(`Look closely at the image alignment. Can we say ${baseName} B is longer than ${baseName} A simply because its right edge sticks out further?`, `Is B longer because its tip is further right?`);
-    const storyInstruction = isShort ? "STRICT: Output the EXACT questionText provided in the JSON template below. DO NOT add any story context, names, or words. Keep it as a pure mathematical question. CRITICAL: DO NOT modify the 'visualEngine' object, 'componentData', or any existing item names/lengths in the JSON template. They MUST remain exactly as provided!" : `STRICT: Keep the mathematical sentences in "questionText" EXACTLY as they are! DO NOT paraphrase, reword, or use advanced vocabulary like "cumulative". Just replace the "[STORY]" tag with a simple 1-sentence Singaporean math story context for a Primary 1 student that EXPLICITLY names the items in the question (e.g., if the question mentions a Marker, say "${getRandomNames(1)} bought a Marker."). DO NOT combine the story and the math question into one sentence. CRITICAL: DO NOT modify the "visualEngine" object, "componentData", or any existing item names/lengths in the JSON template. They MUST remain exactly as provided!`;
-
-    let options = [
-      answer,
-      "Yes, because its tip is further to the right.",
-      `Yes, because ${baseName} B covers more units underneath.`,
-      "No, because they are exactly the same length."
-    ];
-    if (!options.includes(answer)) { options[0] = answer; }
-
+    const askShorter = Math.random() > 0.5;
+    let answer, questionTextTemplate, acceptedAnswers;
     let mcqOptions = 'null';
     let defectMapStr = 'null';
-    const forceMCQ = true;
-    if (type === 'MCQ' || forceMCQ) {
-      options = options.sort(() => Math.random() - 0.5);
+
+    if (isMCQ) {
+      answer = `No, ${baseName} B starts further right and is shorter.`;
+      questionTextTemplate = `Look at the ruler. Is ${baseName} B longer than ${baseName} A just because it ends further to the right?`;
+      acceptedAnswers = [answer];
+      let options = [
+        answer,
+        `Yes, because ${baseName} B ends at a bigger number.`,
+        `Yes, because ${baseName} B sticks out further right.`,
+        `No, they are the exact same length.`
+      ].sort(() => Math.random() - 0.5);
       mcqOptions = JSON.stringify(options);
       let defectMapObj = {};
       options.forEach(opt => { if (opt !== answer) defectMapObj[opt] = "CONCEPTUAL_ERROR"; });
       defectMapStr = JSON.stringify(defectMapObj);
+    } else {
+      answer = askShorter ? `${baseName} B` : `${baseName} A`;
+      acceptedAnswers = askShorter ? [`${baseName} B`, 'B'] : [`${baseName} A`, 'A'];
+      questionTextTemplate = askShorter
+        ? `Look at the ruler. Which is shorter, ${baseName} A or ${baseName} B?`
+        : `Look at the ruler. Which is longer, ${baseName} A or ${baseName} B?`;
     }
+
+    const storyInstruction = isShort ? "STRICT: Output the EXACT questionText provided in the JSON template below. DO NOT add any story context, names, or words. Keep it as a pure mathematical question. CRITICAL: DO NOT modify the 'visualEngine' object, 'componentData', or any existing item names/lengths in the JSON template. They MUST remain exactly as provided!" : `STRICT: Keep the mathematical sentences in "questionText" EXACTLY as they are! DO NOT paraphrase, reword, or use advanced vocabulary like "cumulative". Just replace the "[STORY]" tag with a simple 1-sentence Singaporean math story context for a Primary 1 student that EXPLICITLY names the items in the question (e.g., if the question mentions a Marker, say "${getRandomNames(1)} bought a Marker."). DO NOT combine the story and the math question into one sentence. CRITICAL: DO NOT modify the "visualEngine" object, "componentData", or any existing item names/lengths in the JSON template. They MUST remain exactly as provided!`;
+
+    const structureStepsArr = [
+      { label: `Length of ${baseName} A in ${selectedUnit.name}:`, expectedAnswer: String(lenA), acceptedAnswers: [`${lenA} ${selectedUnit.name}`] },
+      { label: `Length of ${baseName} B in ${selectedUnit.name}:`, expectedAnswer: String(lenB), acceptedAnswers: [`${lenB} ${selectedUnit.name}`] },
+      { label: `Which is ${askShorter ? 'shorter' : 'longer'}?`, expectedAnswer: answer, acceptedAnswers }
+    ];
 
     return {
       aiPrompt: `You are an expert Primary 1 math generator. 
@@ -372,17 +385,18 @@ export const standardVariants = {
           "questionText": ${JSON.stringify(isShort ? questionTextTemplate : "[STORY] " + questionTextTemplate)},
           "options": ${mcqOptions},
           "defectMap": ${defectMapStr},
-          "hint": ${JSON.stringify(getQText(`Look at the starting wall! Do both objects begin at the same spot?`, `Check the start positions.`))},
+          "acceptedAnswers": ${JSON.stringify(acceptedAnswers)},
+          "hint": ${JSON.stringify(getQText(`Look at where each item starts on the ruler! Count the ${selectedUnit.name} units from start to end.`, `Check where each item starts and count the units.`))},
           "finalAnswer": "${answer}",
-          "solutionSteps": ${JSON.stringify(getQText(`To compare lengths directly, objects must start at the exact same baseline line. Since ${baseName} B was pushed forward by ${offsetB} ${selectedUnit.name}, a direct visual edge comparison is incorrect.`, `Answer is ${answer}.`))}
+          "solutionSteps": ${JSON.stringify(`1. ${baseName} A starts at 0 and ends at ${lenA}, so its length is ${lenA} ${selectedUnit.name}.\\n2. ${baseName} B starts at ${offsetB} and ends at ${offsetB + lenB}, so its length is ${offsetB + lenB} - ${offsetB} = ${lenB} ${selectedUnit.name}.\\n3. Therefore, ${answer} is ${askShorter ? 'shorter' : 'longer'}.`)}
         },
         "visualEngine": {
           "componentToRender": "MEASUREMENT_RULER",
           "componentData": ${JSON.stringify(componentData)}
         },
-        "inputRequirement": { "inputType": "${isStructure ? 'MULTI_STEP_INPUT' : (type === 'MCQ' || forceMCQ ? 'MCQ_BUTTONS' : 'STANDARD_TEXT')}"${isStructure ? ', "steps": "[AI: INJECT ARRAY OF { label: string, expectedAnswer: string } OBJECTS HERE BREAKING DOWN THE SOLUTION STEPS]"' : ''} }
+        "inputRequirement": ${isStructure ? JSON.stringify({ inputType: 'MULTI_STEP_INPUT', steps: structureStepsArr }) : JSON.stringify({ inputType: isMCQ ? 'MCQ_BUTTONS' : 'STANDARD_TEXT', acceptedAnswers })}
       }`,
-      metadata: { difficulty: 'standard', steps: 1, logic: "baseline_error_check", hideVisual: false }
+      metadata: { difficulty: 'standard', steps: isStructure ? 3 : 1, logic: "baseline_error_check", hideVisual: false }
     };
   },
 

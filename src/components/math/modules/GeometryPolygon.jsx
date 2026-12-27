@@ -19,7 +19,7 @@ export default function GeometryPolygon({ data }) {
 
   const maxDim = Math.max(maxX - minX, maxY - minY);
   const fontSize = Math.max(16, maxDim * 0.06);
-  const padding = Math.max(30, Math.min(60, fontSize * 2));
+  const padding = Math.max(56, fontSize * 3.5);
   const offset = fontSize * 0.5;
   const strokeWidth = Math.max(3, maxDim * 0.01);
 

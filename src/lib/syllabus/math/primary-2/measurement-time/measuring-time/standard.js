@@ -373,50 +373,77 @@ export function standardLogic(activeVariant, isMCQ, isShort, isStructure, getQTe
     const names = getRandomNames(1);
     const person = names[0];
 
-    const act1 = { name: "did homework", duration: 60, str: "1 hour" };
-    const act2 = { name: "read a book", duration: 30, str: "30 minutes" };
-    const act3 = { name: "played games", duration: 60, str: "1 hour" };
-    const act4 = { name: "watched TV", duration: 90, str: "1 hour 30 minutes" };
-    
-    const pool = [act1, act2, act3, act4].sort(() => Math.random() - 0.5);
-    const a1 = pool[0];
-    const a2 = pool[1];
-    
-    const totalMins = a1.duration + a2.duration;
-    
-    let totalStr = '';
-    if (totalMins === 60) totalStr = '1 hour';
-    else if (totalMins === 90) totalStr = '1 hour 30 minutes';
-    else if (totalMins === 120) totalStr = '2 hours';
-    else if (totalMins === 150) totalStr = '2 hours 30 minutes';
+    const formatDuration = (mins) => {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      const hPart = h > 0 ? `${h} ${h === 1 ? 'hour' : 'hours'}` : '';
+      const mPart = m > 0 ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : '';
+      return [hPart, mPart].filter(Boolean).join(' ');
+    };
 
-    actualAnswer = totalStr;
-    structureText = `${person} ${a1.name} for ${a1.str} and then ${a2.name} for ${a2.str}. How much time did ${person} spend altogether?`;
-    shortText = `${a1.str} and ${a2.str} altogether:`;
-    hintStr = `Convert everything to minutes first, add them up, then convert back to hours and minutes! 1 hour is 60 minutes.`;
-    
-    stepsStr = JSON.stringify([
-      `1. ${person} ${a1.name} for ${a1.str} (${a1.duration} minutes).`,
-      `2. ${person} ${a2.name} for ${a2.str} (${a2.duration} minutes).`,
-      `3. Total time in minutes: ${a1.duration} + ${a2.duration} = ${totalMins} minutes.`,
-      `4. ${totalMins} minutes is ${totalStr}.`
-    ]);
+    const minChoices = [25, 30, 35, 40, 45, 50, 55];
+    const m1 = minChoices[getRandomInt(0, minChoices.length - 1)];
+    const validM2 = minChoices.filter(m => m1 + m > 60); // Force regrouping across 60 minutes
+    const m2 = validM2[getRandomInt(0, validM2.length - 1)];
+    const h1 = getRandomInt(0, 1);
+    const h2 = getRandomInt(0, 1);
 
-    structureSteps = [
-      { label: `First activity in minutes:`, expectedAnswer: `${a1.duration} minutes` },
-      { label: `Second activity in minutes:`, expectedAnswer: `${a2.duration} minutes` },
-      { label: `Total time in minutes:`, expectedAnswer: `${totalMins} minutes` },
-      { label: `Total time in hours and minutes:`, expectedAnswer: totalStr }
-    ];
+    const d1 = h1 * 60 + m1;
+    const d2 = h2 * 60 + m2;
+    const totalMins = d1 + d2;
+
+    const d1Str = formatDuration(d1);
+    const d2Str = formatDuration(d2);
+    const totalStr = formatDuration(totalMins);
+
+    const findMissing = Math.random() > 0.45; // Mix total-sum (regrouping) and missing-part (borrowing)
+
+    if (!findMissing) {
+      actualAnswer = totalStr;
+      structureText = `${person} spent ${d1Str} on the first activity and ${d2Str} on the second activity. How much time did ${person} spend altogether?`;
+      shortText = `Find the total duration: ${d1Str} + ${d2Str}`;
+      hintStr = `Convert each duration into minutes first, add them together, then regroup 60 minutes as 1 hour!`;
+
+      stepsStr = JSON.stringify([
+        `1. Convert to minutes: ${d1Str} = ${d1} minutes, ${d2Str} = ${d2} minutes.`,
+        `2. Add the minutes: ${d1} + ${d2} = ${totalMins} minutes.`,
+        `3. Regroup into hours and minutes (60 minutes = 1 hour): ${totalMins} minutes = ${totalStr}.`
+      ]);
+
+      structureSteps = [
+        { label: `Write the working equation to find the total time in minutes:`, expectedAnswer: `${d1} + ${d2} = ${totalMins}` },
+        { label: `Express the total time in hours and minutes:`, expectedAnswer: totalStr }
+      ];
+    } else {
+      actualAnswer = d2Str;
+      structureText = `${person} spent a total of ${totalStr} on two activities. The first activity took ${d1Str}. How long did the second activity take?`;
+      shortText = `Total time: ${totalStr}. First activity: ${d1Str}. Second activity:`;
+      hintStr = `Convert the total time and the first activity into minutes (1 hour = 60 minutes), then subtract to find the remaining time!`;
+
+      stepsStr = JSON.stringify([
+        `1. Convert to minutes: ${totalStr} = ${totalMins} minutes, ${d1Str} = ${d1} minutes.`,
+        `2. Subtract to find the second activity: ${totalMins} - ${d1} = ${d2} minutes.`,
+        `3. Express in hours and minutes: ${d2} minutes = ${d2Str}.`
+      ]);
+
+      structureSteps = [
+        { label: `Write the working equation to find the remaining time in minutes:`, expectedAnswer: `${totalMins} - ${d1} = ${d2}` },
+        { label: `Express the remaining time in hours and minutes:`, expectedAnswer: d2Str }
+      ];
+    }
 
     if (isMCQ) {
-      mcqOptions = [
-        actualAnswer,
-        '1 hour',
-        '1 hour 30 minutes',
-        '2 hours',
-        '2 hours 30 minutes'
-      ];
+      const ansMins = findMissing ? d2 : totalMins;
+      const distractorOffsets = [15, -15, 30, -30, 60, -10, 10];
+      const optSet = new Set([actualAnswer]);
+      for (const offset of distractorOffsets) {
+        if (optSet.size >= 4) break;
+        const candidate = ansMins + offset;
+        if (candidate > 0) {
+          optSet.add(formatDuration(candidate));
+        }
+      }
+      mcqOptions = Array.from(optSet).slice(0, 4).sort(() => Math.random() - 0.5);
     }
   }
 

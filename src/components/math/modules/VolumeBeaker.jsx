@@ -25,10 +25,10 @@ export default function VolumeBeaker({ data, hideCardStyles = false }) {
   const fillHeight = fillPercentage > 0 ? (fillPercentage * liquidMaxHeight) + 2 : 0;
 
   // Generate tick marks
-  const numTicks = Math.floor(maxScale / intervals);
+  const numTicks = Math.round(maxScale / intervals);
   const ticks = [];
   for (let i = 1; i <= numTicks; i++) {
-    const tickValue = i * intervals;
+    const tickValue = Number((i * intervals).toFixed(4));
     const yPos = liquidMaxHeight - (tickValue / maxScale) * liquidMaxHeight;
     ticks.push({ value: tickValue, y: yPos });
   }

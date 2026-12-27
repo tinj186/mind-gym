@@ -24,10 +24,10 @@ export default function MassScale({ data, hideCardStyles = false }) {
   const pointerAngle = -135 + (valueClamped / maxScale) * 270;
 
   // Generate ticks
-  const numTicks = Math.floor(maxScale / intervals);
+  const numTicks = Math.round(maxScale / intervals);
   const ticks = [];
   for (let i = 0; i <= numTicks; i++) {
-    const tickValue = i * intervals;
+    const tickValue = Number((i * intervals).toFixed(4));
     const angle = -135 + (tickValue / maxScale) * 270;
     ticks.push({ value: tickValue, angle });
   }

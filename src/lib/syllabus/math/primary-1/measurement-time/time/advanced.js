@@ -7,17 +7,35 @@ export const advancedVariants = {
   advanced_half_hour_hand_drift: (config, type, isMCQ, isShort, isStructure, zodType, zodDiff, level, topic, formatInstructions, context, getQText) => {
     const hour = Math.floor(Math.random() * 11) + 1;
     const nextHour = hour === 12 ? 1 : hour + 1;
-    const answer = `Exactly halfway between ${hour} and ${nextHour}`;
 
-    const questionTextTemplate = getQText(`Where is the short hour hand pointing when the time is exactly half past ${hour}?`, `Hour hand pos at half past ${hour} = ?`);
+    let answer, questionTextTemplate, options;
+    if (isMCQ) {
+      answer = `Halfway between ${hour} and ${nextHour}`;
+      questionTextTemplate = getQText(
+        `Where is the short hour hand pointing when the time is half past ${hour}?`,
+        `Where is the short hour hand pointing at half past ${hour}?`
+      );
+      options = getShuffledOptions(answer, [`At ${hour}`, `At ${nextHour}`, `At 6`]);
+    } else {
+      const askNext = Math.random() > 0.5;
+      answer = String(askNext ? nextHour : hour);
+      questionTextTemplate = askNext
+        ? getQText(
+            `When the time is half past ${hour}, the short hour hand points halfway between ${hour} and which number?`,
+            `At half past ${hour}, the hour hand is halfway between ${hour} and which number?`
+          )
+        : getQText(
+            `When the time is half past ${hour}, the short hour hand points halfway between which number and ${nextHour}?`,
+            `At half past ${hour}, the hour hand is halfway between which number and ${nextHour}?`
+          );
+      options = [];
+    }
+
     const storyInstruction = isShort ? "STRICT: Output the EXACT questionText provided in the JSON template below. DO NOT add any story context, names, or words. Keep it as a pure mathematical question. CRITICAL: DO NOT modify ANY field in the JSON template except inserting the story. 'visualEngine', 'componentData', 'solutionSteps', 'hint', 'finalAnswer', and all times/numbers MUST remain exactly as provided! IGNORE any examples in the logic variant description." : `STRICT: Keep the mathematical sentences in "questionText" EXACTLY as they are! DO NOT paraphrase, reword, or use advanced vocabulary. Just replace the "[STORY]" tag with a simple 1-sentence Singaporean math story context for a Primary 1 student featuring a person named ${getRandomNames(1)} that EXPLICITLY names the items/times in the question. DO NOT combine the story and the math question into one sentence. CRITICAL: DO NOT modify ANY field in the JSON template except replacing the [STORY] tag. 'visualEngine', 'componentData', 'solutionSteps', 'hint', 'finalAnswer', and all times/numbers MUST remain exactly as provided! IGNORE any examples in the logic variant description.`;
-
-    let options = [answer, `Exactly at ${hour}`, `Exactly at ${nextHour}`, `Exactly at 6`];
-    options = getShuffledOptions(answer, options);
 
     let mcqOptions = 'null';
     let defectMapStr = 'null';
-    if (type === 'MCQ') {
+    if (isMCQ) {
       options = options.sort(() => Math.random() - 0.5);
       mcqOptions = JSON.stringify(options);
       let defectMapObj = {};
@@ -37,15 +55,15 @@ export const advancedVariants = {
           "questionText": ${JSON.stringify(isShort ? questionTextTemplate : "[STORY] " + questionTextTemplate)},
           "options": ${mcqOptions},
           "defectMap": ${defectMapStr},
-          "hint": ${JSON.stringify(getQText(`The hour hand doesn't stay on a number for the whole hour. It moves slowly toward the next number!`, `Check the hour hand.`))},
+          "hint": "The hour hand moves slowly from one number toward the next number as 30 minutes pass.",
           "finalAnswer": "${answer}",
-          "solutionSteps": ${JSON.stringify(getQText(`At half past ${hour}, 30 minutes have passed. The hour hand moves slowly throughout the hour and will be halfway between ${hour} and ${nextHour}.`, `Answer is ${answer}.`))}
+          "solutionSteps": ${JSON.stringify(`At half past ${hour}, the minute hand is at 6 and the short hour hand has moved halfway past ${hour} toward ${nextHour}.`)}
         },
         "visualEngine": {
           "componentToRender": "NONE",
           "componentData": {}
         },
-        "inputRequirement": { "inputType": "${type === 'MCQ' ? 'MCQ_BUTTONS' : 'STANDARD_TEXT'}" }
+        "inputRequirement": { "inputType": "${isMCQ ? 'MCQ_BUTTONS' : 'STANDARD_TEXT'}" }
       }`,
       metadata: { difficulty: 'advanced', steps: 1, logic: "half_hour_hand_drift", hideVisual: true }
     };
