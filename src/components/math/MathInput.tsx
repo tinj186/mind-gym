@@ -698,7 +698,7 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
             math-virtual-keyboard-policy="manual"
             style={{
               display: 'block',
-              minHeight: '2.5rem',
+              minHeight: '3.75rem',
               width: '100%',
               outline: 'none',
               fontSize: '1.5rem',

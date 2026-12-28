@@ -37,7 +37,7 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
   const [focusedOptionIndex, setFocusedOptionIndex] = useState(-1);
   const [isQuestionCompact, setIsQuestionCompact] = useState(false);
   const [isQuestionCollapsed, setIsQuestionCollapsed] = useState(false);
-  const questionSentinelRef = React.useRef(null);
+  const [isFinalizing, setIsFinalizing] = useState(false);
   const handleAnswerRef = React.useRef(null);
 
   const isP1 = level === "Primary 1";
@@ -179,14 +179,20 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
         setCurrentIndex(nextIndex);
       } else {
         // It's the last question, we must await the save BEFORE finalization
+        setIsFinalizing(true);
         startTransition(async () => {
+          let summaryData = null;
           try {
             await saveAttemptAction(studentId, result);
             const userTimeZone = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Asia/Singapore';
-            const summaryData = await finalizeWorkoutAction(studentId, newLog, userTimeZone);
+            summaryData = await finalizeWorkoutAction(studentId, newLog, userTimeZone);
             await updateWorkoutProgressAction(studentId, null);
-            setSummary(summaryData);
-          } catch (e) { console.error("Finalization failed:", e); }
+          } catch (e) {
+            console.error("Finalization failed:", e);
+          } finally {
+            setSummary(summaryData || { averageGrowth: 0, rankUps: [] });
+            setIsFinalizing(false);
+          }
         });
       }
     } else {
@@ -637,6 +643,16 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
     );
   }
 
+  if (isFinalizing) {
+    return (
+      <div className="max-w-4xl mx-auto p-12 text-center space-y-6 bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-[3rem] shadow-xl">
+        <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
+        <h2 className="text-2xl font-black text-slate-900 dark:text-white">Calculating Your Results...</h2>
+        <p className="text-slate-400 font-medium">Saving your workout progress.</p>
+      </div>
+    );
+  }
+
   // Safety Catch for empty workouts or loading errors
   if (!normalizedQuestion) {
     return (
@@ -658,21 +674,17 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
   }, [currentIndex]);
 
   useEffect(() => {
-    const sentinel = questionSentinelRef.current;
-    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting && entry.boundingClientRect.top < 76) {
-          setIsQuestionCompact(true);
-        } else if (entry.isIntersecting) {
-          setIsQuestionCompact(false);
-        }
-      },
-      { threshold: 0, rootMargin: '-76px 0px 0px 0px' }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [currentIndex, normalizedQuestion]);
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setIsQuestionCompact(prev => {
+        if (!prev && y > 150) return true;
+        if (prev && y < 40) return false;
+        return prev;
+      });
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <div className="max-w-5xl mx-auto p-3 sm:p-8 space-y-4 sm:space-y-8">
@@ -701,11 +713,9 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
           exit={{ x: -20, opacity: 0 }}
           className="bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-3xl sm:rounded-[3rem] p-4 sm:p-12 space-y-5 sm:space-y-8 shadow-xl"
         >
-          <div ref={questionSentinelRef} className="h-0 w-full" aria-hidden="true" />
-
           {/* Sticky Scrollable Question & Visual Pane */}
           <div
-            className={`transition-all ${
+            className={`${
               isQuestionCollapsed
                 ? 'sticky top-[4.75rem] z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-blue-200 dark:border-slate-700 rounded-2xl px-3 py-2 shadow-md'
                 : isQuestionCompact
@@ -735,7 +745,7 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
             )}
 
             <div className={isQuestionCollapsed ? 'hidden' : 'space-y-4 sm:space-y-6'}>
-              <h3 className={`${isQuestionCompact ? 'text-base sm:text-xl' : 'text-xl sm:text-3xl'} font-black text-slate-900 dark:text-white whitespace-pre-line transition-all`}>
+              <h3 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white whitespace-pre-line">
                 <FractionText text={normalizedQuestion.question} />
               </h3>
               {normalizedQuestion.inputRequirement?.inputType === 'MULTI_STEP_INPUT' && !isQuestionCompact && (
