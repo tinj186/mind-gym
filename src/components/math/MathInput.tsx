@@ -341,6 +341,8 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
           mfe.smartFence = false;
           mfe.mathModeSpace = "~";
           mfe.popoverPolicy = "none";
+          // Prevent MathLive from auto-scrolling the viewport when moving between numerator/denominator
+          (mfe as any).scrollIntoView = () => {};
           
           try {
             mfe.keypressSound = "none";
@@ -452,7 +454,7 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
     const onClick = () => {
       if (currentMf && currentMf.executeCommand) {
         try {
-          currentMf.focus(); // FORCE FOCUS RESTORE
+          currentMf.focus({ preventScroll: true }); // FORCE FOCUS RESTORE WITHOUT SCROLL JUMP
           const mvk = (window as any).mathVirtualKeyboard;
           if (mvk && mvk.activeMathfield !== currentMf) {
             mvk.activeMathfield = currentMf;
@@ -666,7 +668,7 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
 
           // Guard against calling focus before MathLive internal setup
           if ((mfRef.current as any).mathVirtualKeyboard || (mfRef.current as any).executeCommand) {
-            mfRef.current.focus();
+            mfRef.current.focus({ preventScroll: true });
           }
         } catch (e: any) {
           // Silently ignore: Auto-focus skipped safely.

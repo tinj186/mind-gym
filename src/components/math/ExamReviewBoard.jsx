@@ -110,7 +110,17 @@ export default function ExamReviewBoard({ summary, initialQuestions, answersLog,
                       <div className="p-8 space-y-6">
                         {questions.map((q, idx) => {
                           const isCorrect = q.logEntry?.actualCorrect;
-                          const studentAns = q.logEntry?.studentAnswer || "No Answer";
+                          const rawStudentAns = q.logEntry?.studentAnswer;
+                          const studentAns = rawStudentAns == null
+                            ? "No Answer"
+                            : typeof rawStudentAns === 'string'
+                              ? rawStudentAns
+                              : JSON.stringify(rawStudentAns);
+                          const finalAnsText = q.finalAnswer == null
+                            ? ""
+                            : typeof q.finalAnswer === 'string'
+                              ? q.finalAnswer
+                              : JSON.stringify(q.finalAnswer);
                           
                           return (
                             <div key={q.id || idx} className="bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col md:flex-row gap-6 shadow-sm">
@@ -143,7 +153,7 @@ export default function ExamReviewBoard({ summary, initialQuestions, answersLog,
                                   {!isCorrect && (
                                     <div className="p-4 rounded-xl border-2 bg-slate-100 border-slate-200">
                                       <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">Correct Answer</span>
-                                      <p className="text-lg font-black text-slate-900">{q.finalAnswer}</p>
+                                      <p className="text-lg font-black text-slate-900">{finalAnsText}</p>
                                     </div>
                                   )}
                                 </div>

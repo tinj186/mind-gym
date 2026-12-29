@@ -66,19 +66,7 @@ export const standardLogic = (
         { label: 'Express the remaining decimal as a mixed number in simplest form:', expectedAnswer: remMixed, acceptedAnswers: acceptedAnswers }
       ];
       inputRequirementObj = {
-        inputType: 'INTERACTIVE_BAR_BUILDER',
-        barBuilderConfig: {
-          problemType: 'PART_WHOLE_DECIMAL_TO_FRACTION',
-          correctModelType: 'PART_WHOLE',
-          modelOptions: ALL_MODEL_OPTIONS,
-          parts: [
-            { name: 'Removed', value: String(cutDec), displayValue: String(cutDec) },
-            { name: 'Remaining', value: '?', displayValue: '?' }
-          ],
-          whole: { label: `Total (${unit})`, value: String(startDec), displayValue: String(startDec), isTarget: false },
-          target: { type: 'PART', label: 'Remaining' },
-          steps
-        },
+        inputType: 'MULTI_STEP_INPUT',
         steps
       };
     } else {
@@ -225,22 +213,11 @@ export const standardLogic = (
 
       const steps = [
         { label: 'Write the equation to find the remaining amount as a decimal:', expectedAnswer: `${startWhole} - ${usedDec} = ${remDec}`, acceptedAnswers: makeDecimalSubEq(startWhole, usedDec, remDec) },
-        { label: `Express the decimal part over ${den} and simplify:`, expectedAnswer: `${unsimpNum}/${den} = ${simpFracStr}`, acceptedAnswers: [`${unsimpNum}/${den} = ${simpFracStr}`, `${unsimpNum}/${den}=${simpFracStr}`, remMixed] }
+        { label: `Express the decimal part over ${den} and simplify:`, expectedAnswer: `${unsimpNum}/${den} = ${simpFracStr}`, acceptedAnswers: [`${unsimpNum}/${den} = ${simpFracStr}`, `${unsimpNum}/${den}=${simpFracStr}`, remMixed] },
+        { label: 'Final Answer (in simplest form):', expectedAnswer: remMixed, acceptedAnswers: acceptedAnswers }
       ];
       inputRequirementObj = {
-        inputType: 'INTERACTIVE_BAR_BUILDER',
-        barBuilderConfig: {
-          problemType: 'PART_WHOLE_REMAINING_FRACTION',
-          correctModelType: 'PART_WHOLE',
-          modelOptions: ALL_MODEL_OPTIONS,
-          parts: [
-            { name: 'Used', value: String(usedDec), displayValue: String(usedDec) },
-            { name: 'Remaining', value: '?', displayValue: '?' }
-          ],
-          whole: { label: `Total (${unit})`, value: String(startWhole), displayValue: String(startWhole), isTarget: false },
-          target: { type: 'PART', label: 'Remaining' },
-          steps
-        },
+        inputType: 'MULTI_STEP_INPUT',
         steps
       };
     } else {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import MathInput from '@/components/math/MathInput';
 
-export default function MultiStepInput({ steps, onSubmit, disabled, level }) {
+export default function MultiStepInput({ steps, onSubmit, disabled, level, feedback }) {
   const [answers, setAnswers] = useState({});
   const [instanceId] = useState(() => Math.random().toString(36).substring(2, 9));
 
@@ -33,7 +33,7 @@ export default function MultiStepInput({ steps, onSubmit, disabled, level }) {
         setTimeout(() => {
           const nextInput = document.getElementById(`multi-step-${instanceId}-${index + 1}`);
           if (nextInput) {
-            nextInput.focus();
+            nextInput.focus({ preventScroll: true });
           }
         }, 50);
       }
@@ -67,9 +67,15 @@ export default function MultiStepInput({ steps, onSubmit, disabled, level }) {
       <button 
         onClick={handleSubmit}
         disabled={disabled}
-        className="w-full py-6 mt-4 bg-blue-600 text-white rounded-3xl font-black text-xl hover:bg-blue-700 transition-colors active:scale-95 disabled:opacity-50"
+        className={`w-full py-6 mt-4 text-white rounded-3xl font-black text-xl transition-colors active:scale-95 disabled:opacity-50 ${
+          feedback === 'correct'
+            ? 'bg-green-500'
+            : feedback === 'wrong'
+              ? 'bg-rose-500'
+              : 'bg-blue-600 hover:bg-blue-700'
+        }`}
       >
-        SUBMIT ALL STEPS
+        {feedback === 'correct' ? '✓ PERFECT FORM!' : feedback === 'wrong' ? '✕ ADJUSTING GRIP...' : 'SUBMIT ALL STEPS'}
       </button>
     </div>
   );
