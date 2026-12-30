@@ -132,7 +132,7 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
 
   // Handle Rank Up Celebration
   useEffect(() => {
-    if (summary && summary.rankUps.length > 0) {
+    if (summary && summary.rankUps?.length > 0) {
       confetti({
         particleCount: 150,
         spread: 70,
@@ -634,6 +634,24 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [normalizedQuestion, feedback, isToolOpen, focusedOptionIndex]);
 
+  useEffect(() => {
+    setIsQuestionCompact(false);
+    setIsQuestionCollapsed(false);
+  }, [currentIndex]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setIsQuestionCompact(prev => {
+        if (!prev && y > 150) return true;
+        if (prev && y < 40) return false;
+        return prev;
+      });
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   if (summary) {
     return (
       <ExamReviewBoard 
@@ -669,24 +687,6 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
       </div>
     );
   }
-
-  useEffect(() => {
-    setIsQuestionCompact(false);
-    setIsQuestionCollapsed(false);
-  }, [currentIndex]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setIsQuestionCompact(prev => {
-        if (!prev && y > 150) return true;
-        if (prev && y < 40) return false;
-        return prev;
-      });
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   return (
     <div className="max-w-5xl mx-auto p-3 sm:p-8 space-y-4 sm:space-y-8">

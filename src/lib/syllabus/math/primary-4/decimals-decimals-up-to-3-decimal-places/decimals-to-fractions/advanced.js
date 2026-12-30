@@ -233,18 +233,7 @@ export const advancedLogic = (
         { label: 'Express the difference as a fraction over 1000 and simplify:', expectedAnswer: `${diffTh}/1000 = ${fracAns}`, acceptedAnswers: [`${diffTh}/1000 = ${fracAns}`, `${diffTh}/1000=${fracAns}`, fracAns] }
       ];
       inputRequirementObj = {
-        inputType: 'INTERACTIVE_BAR_BUILDER',
-        barBuilderConfig: {
-          problemType: 'COMPARISON_DIFF_TO_FRACTION',
-          correctModelType: 'COMPARISON',
-          modelOptions: ALL_MODEL_OPTIONS,
-          entities: [
-            { id: 'A', name: names[0], value: String(valA), displayValue: String(valA), relation: 'BASE', difference: '?' },
-            { id: 'B', name: names[1], value: String(valB), displayValue: String(valB), relativeTo: names[0], relation: 'FEWER' }
-          ],
-          target: { type: 'DIFFERENCE', label: `Difference (${unit})` },
-          steps
-        },
+        inputType: 'MULTI_STEP_INPUT',
         steps
       };
     } else {

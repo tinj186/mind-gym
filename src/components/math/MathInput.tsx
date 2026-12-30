@@ -342,6 +342,8 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
           mfe.mathModeSpace = "~";
           mfe.popoverPolicy = "none";
           // Prevent MathLive from auto-scrolling the viewport when moving between numerator/denominator
+          mfe.onScrollIntoView = () => {};
+          (mfe as any).setOptions?.({ onScrollIntoView: () => {} });
           (mfe as any).scrollIntoView = () => {};
           
           try {
