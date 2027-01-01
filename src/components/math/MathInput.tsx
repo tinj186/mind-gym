@@ -490,9 +490,13 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
     
     const handleGlobalClick = (e: Event) => {
       const path = (e as any).composedPath?.() || [];
+      let isKeyboardTap = false;
       for (const el of path) {
         if (el instanceof HTMLElement) {
-          if (el.getAttribute('data-tooltip') === 'Hide Keyboard' || el.innerText?.trim() === '▼' || el.textContent?.trim() === '▼') {
+          if (el.tagName?.toLowerCase() === 'math-virtual-keyboard') {
+            isKeyboardTap = true;
+          }
+          if (el.getAttribute('data-tooltip') === 'Hide Keyboard') {
             const mvk = (window as any).mathVirtualKeyboard;
             if (mvk) mvk.hide();
             e.stopPropagation();
@@ -500,6 +504,16 @@ export default function MathInput({ id, name, value, onChange, onEnter, disabled
             return;
           }
         }
+      }
+      if (isKeyboardTap) {
+        const savedY = window.scrollY;
+        const restoreScroll = () => {
+          if (Math.abs(window.scrollY - savedY) > 2) {
+            window.scrollTo(0, savedY);
+          }
+        };
+        requestAnimationFrame(restoreScroll);
+        setTimeout(restoreScroll, 60);
       }
     };
     window.addEventListener('pointerdown', handleGlobalClick, { capture: true });

@@ -38,6 +38,7 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
   const [isQuestionCompact, setIsQuestionCompact] = useState(false);
   const [isQuestionCollapsed, setIsQuestionCollapsed] = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
+  const questionBlockRef = React.useRef(null);
   const handleAnswerRef = React.useRef(null);
 
   const isP1 = level === "Primary 1";
@@ -637,14 +638,19 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
   useEffect(() => {
     setIsQuestionCompact(false);
     setIsQuestionCollapsed(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, [currentIndex]);
 
   useEffect(() => {
     const handleScroll = () => {
-      const y = window.scrollY;
+      const el = questionBlockRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
       setIsQuestionCompact(prev => {
-        if (!prev && y > 150) return true;
-        if (prev && y < 40) return false;
+        if (!prev && rect.bottom < 120) return true;
+        if (prev && rect.bottom > 180) return false;
         return prev;
       });
     };
@@ -716,8 +722,8 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
                   <FractionText text={normalizedQuestion.question} />
                 </p>
                 {!isInteractiveBar && (attempts > 0 || isEssential) && currentVisual && currentVisual !== "NONE" && hasVisualContent && (
-                  <div className="p-2 bg-white border-2 border-slate-900 rounded-xl flex justify-center">
-                    <div style={{ zoom: 0.55 }} className="w-full flex justify-center">
+                  <div className="w-full overflow-x-auto p-2 bg-white border-2 border-slate-900 rounded-xl">
+                    <div style={{ zoom: 0.6 }} className="w-full block">
                       <VisualRenderer
                         type={currentVisual}
                         data={normalizedQuestion?.visualEngine?.componentData || {}}
@@ -767,8 +773,13 @@ export default function WorkoutSession({ studentId, level, initialQuestions = []
           exit={{ x: -20, opacity: 0 }}
           className="bg-white dark:bg-slate-900 border-4 border-slate-50 dark:border-slate-800 rounded-3xl sm:rounded-[3rem] p-4 sm:p-12 space-y-5 sm:space-y-8 shadow-xl"
         >
-          {/* Normal-flow Question & Visual (never changes height = zero scroll bounce) */}
-          <div className="space-y-4 sm:space-y-6">
+          {/* Normal-flow Question & Visual (hidden in-place when overlay is active to prevent double-vision while preserving height) */}
+          <div
+            ref={questionBlockRef}
+            className={`space-y-4 sm:space-y-6 transition-opacity duration-150 ${
+              isQuestionCompact || isQuestionCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+          >
             <h3 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white whitespace-pre-line">
               <FractionText text={normalizedQuestion.question} />
             </h3>
